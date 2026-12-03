@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>情報系基礎トレーニング</title>
+<style>
+:root{
+  --bg:#101216; --panel:#1a1d24; --panel2:#15171d; --border:#2a2e38;
+  --text:#f2f3f5; --sub:#9aa1ad; --faint:#6b7280;
+  --acc:#ff8c1a; --acc-hi:#ffa940; --acc-dk:#e56f00; --acc-bg:rgba(255,140,26,.14);
+  --ok:#3fb96f; --ok-bg:rgba(63,185,111,.12);
+  --ng:#e5534b; --ng-bg:rgba(229,83,75,.12);
+  --shadow:0 2px 10px rgba(0,0,0,.45);
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.75}
+.mono{font-family:var(--mono)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.hd-in{max-width:880px;margin:0 auto;padding:20px 16px 0}
+h1{font-size:36px;font-weight:800;letter-spacing:.01em;line-height:1.25}
+.hd-sub{color:var(--sub);font-size:13px;margin-top:4px}
+nav.tabs{display:flex;gap:10px;margin-top:16px;padding-bottom:14px}
+nav.tabs button{background:#262a33;border:none;color:var(--sub);font-size:16px;font-weight:600;padding:9px 22px;border-radius:4px;border-bottom:3px solid transparent}
+nav.tabs button.on{background:#e8eaed;color:#14161a;font-weight:700;border-bottom-color:var(--acc)}
+
+main{max-width:880px;margin:0 auto;padding:8px 16px 64px}
+section.view{display:none}
+section.view.on{display:block}
+
+h2.grp{font-size:13px;color:var(--sub);font-weight:700;letter-spacing:.14em;margin:26px 0 2px}
+h2.grp:first-child{margin-top:14px}
+.summary-line{color:var(--sub);font-size:13.5px;font-family:var(--mono);letter-spacing:.06em;margin-top:10px}
+
+.setbar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 0 2px}
+.setbar .lab{font-size:12.5px;color:var(--faint);margin-right:8px}
+.setgrp{display:flex;align-items:center}
+.seg{display:flex;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--sub);border:none;padding:5px 12px;font-size:14px}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.on{background:#262a33;color:var(--text);font-weight:700}
+
+ul.units{list-style:none}
+ul.units li{border-bottom:1px solid var(--border)}
+ul.units button.row{width:100%;background:none;border:none;color:var(--text);text-align:left;display:flex;align-items:center;gap:18px;padding:16px 4px}
+ul.units button.row:hover{background:var(--panel2)}
+.u-name{font-size:22px;font-weight:700;flex:0 0 auto}
+.u-meta{color:var(--sub);font-size:14px;display:block;font-weight:400;margin-top:1px}
+.u-bar{flex:1 1 auto;height:4px;background:#262a33;border-radius:2px;overflow:hidden;min-width:60px}
+.u-bar i{display:block;height:100%;background:var(--acc);width:0%}
+.u-stat{color:var(--sub);font-size:14px;font-family:var(--mono);white-space:nowrap}
+.u-stat b{color:var(--text);font-weight:600}
+
+.pbar-wrap{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin:18px 0 6px}
+.pbar{height:100%;background:var(--acc);width:0%}
+.q-head{display:flex;align-items:baseline;gap:14px;color:var(--sub);font-size:14px}
+.q-head .timer{margin-left:auto;font-family:var(--mono);font-size:16px;color:var(--text)}
+.q-head .timer.over{color:var(--ng);font-weight:700}
+.q-unit{font-weight:800;color:var(--text);font-size:23px}
+.q-count{font-family:var(--mono);margin-left:auto}
+.q-head .timer{margin-left:0}
+.q-text{font-size:18.5px;line-height:1.9;margin:18px 0 6px;white-space:pre-wrap}
+pre.code{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--faint);border-radius:0 4px 4px 0;padding:12px 14px;font-family:var(--mono);font-size:14.5px;line-height:1.65;overflow-x:auto;margin:10px 0 16px;white-space:pre}
+.fig{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:12px 8px;margin:10px 0 16px;text-align:center}
+.fig svg{max-width:100%;height:auto}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice{background:var(--panel);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:left;padding:13px 15px;font-size:16.5px;line-height:1.6;width:100%}
+.choice:hover{border-color:var(--faint)}
+.choice .cnum{font-family:var(--mono);color:var(--sub);margin-right:10px;font-size:14px}
+.choice.sel{border-color:var(--acc);border-width:2px;padding:11px 13px}
+.choice.sel .cnum{color:var(--acc-hi)}
+.choice.correct{border-color:var(--ok);background:var(--ok-bg)}
+.choice.wrong{border-color:var(--ng);background:var(--ng-bg)}
+.choice:disabled{cursor:default;opacity:1}
+.choice.dim{opacity:.55}
+.exp{display:none;margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+.exp.show{display:block}
+.exp .verdict{font-weight:700;font-size:17px;margin-bottom:6px}
+.exp .verdict.ok{color:var(--ok)}
+.exp .verdict.ng{color:var(--ng)}
+.exp .exp-body{color:var(--text);font-size:16px;line-height:1.9;white-space:pre-wrap}
+.exp .exp-body .mono{font-size:14.5px}
+.q-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:11px 22px;font-size:15.5px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#14100a;font-weight:700}
+.btn.primary:hover{background:var(--acc-hi);border-color:var(--acc-hi)}
+.btn.primary:active{background:var(--acc-dk)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.result-score{font-size:30px;font-weight:700;margin:22px 0 4px}
+.result-score .mono{font-size:30px}
+.result-sub{color:var(--sub);font-size:14.5px;margin-bottom:18px}
+ul.review{list-style:none}
+ul.review li{border-bottom:1px solid var(--border);padding:12px 2px}
+ul.review .r-q{font-size:16px;white-space:pre-wrap}
+ul.review .r-a{font-size:14.5px;color:var(--sub);margin-top:4px}
+ul.review .r-a .mono{font-size:14px}
+ul.review .mark{font-family:var(--mono);font-weight:700;margin-right:8px}
+ul.review .mark.ok{color:var(--ok)}
+ul.review .mark.ng{color:var(--ng)}
+.timeout-note{display:none;border:1px solid var(--ng);background:var(--ng-bg);color:var(--text);border-radius:4px;padding:10px 14px;margin-top:16px;font-size:15px}
+.timeout-note.show{display:block}
+
+.calc{max-width:340px;margin:18px auto 0;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;box-shadow:var(--shadow)}
+.calc-disp{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:12px;text-align:right;min-height:78px}
+.calc-sub{font-family:var(--mono);font-size:13px;color:var(--sub);min-height:21px;white-space:nowrap;overflow:hidden}
+.calc-main{font-family:var(--mono);font-size:32px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-grid button{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:14px 0;font-size:19px;font-family:var(--mono)}
+.calc-grid button:hover{border-color:var(--faint)}
+.calc-grid button:active{background:#262a33}
+.calc-grid button.eq{background:var(--acc);border-color:var(--acc);color:#14100a;font-weight:700;grid-row:span 2}
+.calc-grid button.eq:hover{background:var(--acc-hi);border-color:var(--acc-hi)}
+.calc-grid button.eq:active{background:var(--acc-dk)}
+.calc-grid button.wide{grid-column:span 2}
+.calc-note{color:var(--sub);font-size:13.5px;margin-top:14px;text-align:center}
+.foot{color:var(--faint);font-size:12.5px;margin-top:36px;border-top:1px solid var(--border);padding-top:12px}
+@media (max-width:560px){
+  h1{font-size:26px}
+  .q-text{font-size:17px}
+  ul.units button.row{flex-wrap:wrap;gap:8px 14px;padding:14px 4px}
+  .u-name{font-size:19px}
+  .u-bar{order:3;flex-basis:100%}
+  .u-stat{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-in">
+    <h1>情報系基礎トレーニング</h1>
+    <div class="hd-sub">筆記試験対策（情報系基礎）／ 進捗はこの端末内にのみ保存されます</div>
+    <nav class="tabs">
+      <button id="tab-quiz" class="on" type="button">練習問題</button>
+      <button id="tab-tools" type="button">計算ツール</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <!-- ===== 練習問題：単元一覧 ===== -->
+  <section id="view-home" class="view on">
+    <div class="setbar">
+      <div class="setgrp">
+        <span class="lab">難易度</span>
+        <div class="seg" id="seg-diff">
+          <button type="button" data-d="ki">基礎</button>
+          <button type="button" data-d="hy">標準</button>
+          <button type="button" data-d="all" class="on">両方</button>
+        </div>
+      </div>
+      <div class="setgrp">
+        <span class="lab">解答モード</span>
+        <div class="seg" id="seg-mode">
+          <button type="button" data-m="instant" class="on">1問ごとに解説</button>
+          <button type="button" data-m="set">10問まとめて採点</button>
+        </div>
+      </div>
+    </div>
+    <div class="summary-line" id="summary-line"></div>
+    <h2 class="grp">生成問題（毎回ランダム・1セット10問）</h2>
+    <ul class="units" id="units-gen">
+    <li><button type="button" class="row"><span class="u-name">単位換算<span class="u-meta">生成問題 ・ bit / Byte / KB / MB / GB</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">2の補数と表現範囲<span class="u-meta">生成問題 ・ 符号付き整数</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">進数変換<span class="u-meta">生成問題 ・ 2進数 / 10進数 / 16進数</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">論理演算・論理回路<span class="u-meta">生成問題 ・ AND / OR / NOT / XOR / NAND ／ 回路図</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">稼働率<span class="u-meta">生成問題 ・ 直列接続 / 並列接続</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">伝送時間<span class="u-meta">生成問題 ・ 伝送効率・実効速度</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">浮動小数点と誤差<span class="u-meta">生成問題 ・ IEEE 754 / 情報落ち</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">CPU性能<span class="u-meta">生成問題 ・ クロック / CPI / MIPS</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">記憶容量<span class="u-meta">生成問題 ・ アドレス空間 / 画像データ</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">IPアドレス・サブネット<span class="u-meta">生成問題 ・ CIDR / ホスト数</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">キャッシュメモリ<span class="u-meta">生成問題 ・ ヒット率 / 実効アクセス時間</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">確率・統計<span class="u-meta">生成問題 ・ 組合せ / 順列 / 確率 / 期待値</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">OS計算<span class="u-meta">生成問題 ・ ページ置換 FIFO / TLB / ターンアラウンド</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">ハッシュ表<span class="u-meta">生成問題 ・ 剰余による格納位置 / 衝突</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">マルチメディア<span class="u-meta">生成問題 ・ 画像 / 音声のデータ量</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    </ul>
+    <h2 class="grp">固定問題（自作問題）</h2>
+    <ul class="units" id="units-fixed">
+    <li><button type="button" class="row"><span class="u-name">コード読解<span class="u-meta">20問 ・ C / Python の実行結果を読む</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">コード穴埋め<span class="u-meta">15問 ・ 空欄に入るコード断片を選ぶ</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">データ構造<span class="u-meta">15問 ・ スタック / キュー / 木 / ハッシュ</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">アルゴリズム<span class="u-meta">15問 ・ 探索 / 整列 / 計算量</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">データベース<span class="u-meta">15問 ・ SQL / 正規化 / トランザクション</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">セキュリティ<span class="u-meta">23問 ・ 暗号 / 認証 / ハッシュ</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">符号化<span class="u-meta">10問 ・ パリティ / ハミング符号 / CRC</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">OS知識<span class="u-meta">12問 ・ 仮想記憶 / タスク管理 / 割込み</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">開発技術<span class="u-meta">13問 ・ UML / DFD / テスト技法</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">ネットワーク知識<span class="u-meta">13問 ・ プロトコル / ポート番号 / DNS</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">データベース応用<span class="u-meta">12問 ・ 関係演算 / 正規化 / ロック</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">集合と命題<span class="u-meta">12問 ・ ベン図 / 真理値 / 条件</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    <li><button type="button" class="row"><span class="u-name">AI・機械学習基礎<span class="u-meta">10問 ・ 学習の種類 / 生成AI / 過学習</span></span><span class="u-bar"><i style="width:0%"></i></span><span class="u-stat">未実施</span></button></li>
+    </ul>
+    <div class="foot">問題はすべて自作・ランダム生成です。外部送信は行いません。</div>
+  </section>
+
+  <!-- ===== 練習問題：出題 ===== -->
+  <section id="view-quiz" class="view">
+    <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+    <div class="q-head">
+      <span class="q-unit" id="q-unit"></span>
+      <span class="timer" id="q-timer" style="display:none"></span>
+      <span class="q-count" id="q-count"></span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <pre class="code" id="q-code" style="display:none"></pre>
+    <div class="fig" id="q-fig" style="display:none"></div>
+    <div class="choices" id="q-choices"></div>
+    <div class="timeout-note" id="timeout-note">制限時間が終了しました。このセットはここで採点します。</div>
+    <div class="exp" id="q-exp">
+      <div class="verdict" id="q-verdict"></div>
+      <div class="exp-body" id="q-expbody"></div>
+    </div>
+    <div class="q-actions">
+      <button class="btn" id="btn-quit" type="button">単元一覧に戻る</button>
+      <button class="btn primary" id="btn-next" type="button" style="display:none">次の問題へ</button>
+      <button class="btn primary" id="btn-submit-set" type="button" style="display:none">採点する</button>
+    </div>
+  </section>
+
+  <!-- ===== 練習問題：結果 ===== -->
+  <section id="view-result" class="view">
+    <div class="result-score"><span class="mono" id="r-score"></span></div>
+    <div class="result-sub" id="r-sub"></div>
+    <ul class="review" id="r-list"></ul>
+    <div class="q-actions">
+      <button class="btn" id="btn-back-home" type="button">単元一覧に戻る</button>
+      <button class="btn primary" id="btn-retry" type="button">同じ単元をもう一度</button>
+    </div>
+  </section>
+
+  <!-- ===== 計算ツール ===== -->
+  <section id="view-tools" class="view">
+    <div class="calc">
+      <div class="calc-disp">
+        <div class="calc-sub" id="calc-sub"></div>
+        <div class="calc-main" id="calc-main">0</div>
+      </div>
+      <div class="calc-grid" id="calc-grid">
+        <button type="button" data-k="c">C</button>
+        <button type="button" data-k="bs">⌫</button>
+        <button type="button" data-k="op" data-v="/">÷</button>
+        <button type="button" data-k="op" data-v="*">×</button>
+        <button type="button" data-k="num" data-v="7">7</button>
+        <button type="button" data-k="num" data-v="8">8</button>
+        <button type="button" data-k="num" data-v="9">9</button>
+        <button type="button" data-k="op" data-v="-">−</button>
+        <button type="button" data-k="num" data-v="4">4</button>
+        <button type="button" data-k="num" data-v="5">5</button>
+        <button type="button" data-k="num" data-v="6">6</button>
+        <button type="button" data-k="op" data-v="+">＋</button>
+        <button type="button" data-k="num" data-v="1">1</button>
+        <button type="button" data-k="num" data-v="2">2</button>
+        <button type="button" data-k="num" data-v="3">3</button>
+        <button type="button" class="eq" data-k="eq">＝</button>
+        <button type="button" class="wide" data-k="num" data-v="0">0</button>
+        <button type="button" data-k="dot">.</button>
+      </div>
+    </div>
+    <div class="calc-note">キーボードでも入力できます（数字・演算子・Enter・Backspace・Escape）。</div>
+    <div class="foot">計算はすべてこの端末内で行われます。</div>
+  </section>
+</main>
+<script>
+"use strict";
+/* ================= ユーティリティ ================= */
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+function makeChoices(correct,wrongs){
+  var opts=[{t:String(correct),ok:true}];
+  var seen={};seen[String(correct)]=1;
+  wrongs.forEach(function(w){var s=String(w);if(!seen[s]){seen[s]=1;opts.push({t:s,ok:false});}});
+  return shuffle(opts);
+}
+function pow2str(n){var s="2^"+n;return s;}
+/* 途中式を省かない解説を作るための行連結 */
+function steps(){return Array.prototype.slice.call(arguments).join("\n");}
+
+/* ================= 生成単元 ================= */
+/* 各ジェネレータ: function(diff) -> {q, code?, choices:[{t,ok}], exp} */
+
+function genUnitConv(diff){
+  var base=pick([1000,1024]);
+  var kind=rnd(0,2);
+  if(kind===0){ /* KB -> bit */
+    var kb=pick([2,4,5,8,10,16,20,32,64]);
+    var bytes=kb*base, bits=bytes*8;
+    var wrongBase=kb*(base===1000?1024:1000)*8;
+    return {q:kb+" KB のデータは何ビットか。ただし、1 KB = "+base+" バイト、1 バイト = 8 ビットとする。",
+      choices:makeChoices(fmt(bits)+" ビット",[fmt(wrongBase)+" ビット",fmt(bytes)+" ビット",fmt(bits*8)+" ビット"]),
+      exp:steps("手順1：KB をバイトに直す。","　"+kb+" KB × "+base+" = "+fmt(bytes)+" バイト",
+        "手順2：バイトをビットに直す（1 バイト = 8 ビット）。","　"+fmt(bytes)+" × 8 = "+fmt(bits)+" ビット",
+        "よって答えは "+fmt(bits)+" ビット。",
+        "注意："+(base===1000?"1000":"1024")+" を掛けるのは「1 KB = "+base+" バイト」という指定があるため。指定がなければ情報系の試験では 1024 を使うことが多い。")};
+  }
+  if(kind===1){ /* MB -> KB */
+    var mb=pick([3,5,8,12,16,24,32,48,64]);
+    var kbv=mb*base;
+    var wrong=mb*(base===1000?1024:1000);
+    return {q:mb+" MB は何 KB か。ただし、1 MB = "+base+" KB とする。",
+      choices:makeChoices(fmt(kbv)+" KB",[fmt(wrong)+" KB",fmt(mb*8)+" KB",fmt(kbv*base)+" KB"]),
+      exp:steps("手順1：MB から KB へは 1 段階下の単位への換算なので、1 MB あたりの KB 数を掛ける。","　"+mb+" MB × "+base+" = "+fmt(kbv)+" KB",
+        "よって答えは "+fmt(kbv)+" KB。","（ビットへの換算ではないので、8 は掛けない）")};
+  }
+  /* Byte -> bit / GB -> MB */
+  var gb=pick([2,4,6,8,16]);
+  var mbv=gb*base;
+  var wrong2=gb*(base===1000?1024:1000);
+  return {q:gb+" GB は何 MB か。ただし、1 GB = "+base+" MB とする。",
+    choices:makeChoices(fmt(mbv)+" MB",[fmt(wrong2)+" MB",fmt(gb*100)+" MB",fmt(mbv*8)+" MB"]),
+    exp:steps("手順1：GB から MB へは 1 段階の換算なので、1 GB あたりの MB 数を掛ける。","　"+gb+" GB × "+base+" = "+fmt(mbv)+" MB",
+      "よって答えは "+fmt(mbv)+" MB。")};
+}
+
+function genTwos(diff){
+  var kind=rnd(0,2);
+  if(kind===0){ /* 表現範囲 */
+    var n=pick([4,8,12,16]);
+    var lo=-Math.pow(2,n-1), hi=Math.pow(2,n-1)-1;
+    return {q:"2の補数表現を使う "+n+" ビットの符号付き整数が表せる範囲として正しいものはどれか。",
+      choices:makeChoices(lo+" 〜 "+hi,[(-(Math.pow(2,n)-1))+" 〜 "+(Math.pow(2,n)-1),"0 〜 "+(Math.pow(2,n)-1),(-Math.pow(2,n-1)+1)+" 〜 "+hi]),
+      exp:steps("手順1："+n+" ビットで表せるビットパターンは全部で 2^"+n+" = "+fmt(Math.pow(2,n))+" 通り。",
+        "手順2：2の補数では、半分を負の数、半分を 0 と正の数に割り当てる。",
+        "　負の数：-2^"+(n-1)+" 〜 -1（"+fmt(Math.pow(2,n-1))+" 通り）",
+        "　0 と正の数：0 〜 2^"+(n-1)+" - 1 = "+hi+"（"+fmt(Math.pow(2,n-1))+" 通り）",
+        "手順3：したがって範囲は "+lo+" 〜 "+hi+"。",
+        "ポイント：正の最大値より負の最小値の絶対値が 1 大きいのが2の補数の特徴。")};
+  }
+  if(kind===1){ /* 負数の2の補数 */
+    var bits=pick([8,8,16]);
+    var v=pick([1,3,5,9,13,20,27,35,45,60,100]);
+    var pos=v.toString(2); while(pos.length<bits)pos="0"+pos;
+    var inv=pos.split("").map(function(c){return c==="0"?"1":"0";}).join("");
+    var res=(Math.pow(2,bits)-v).toString(2); while(res.length<bits)res="0"+res;
+    var wrongAdd=v.toString(2); while(wrongAdd.length<bits)wrongAdd="0"+wrongAdd;
+    return {q:"10進数の -"+v+" を "+bits+" ビットの2の補数で表すとどうなるか。",
+      choices:makeChoices(res,[inv,wrongAdd,res.split("").reverse().join("")]),
+      exp:steps("手順1：まず +"+v+" を "+bits+" ビットの2進数で書く。","　"+v+" → "+pos,
+        "手順2：各ビットを反転させる（0→1、1→0）。","　"+pos+" → "+inv,
+        "手順3：反転した値に 1 を加える。","　"+inv+" + 1 = "+res,
+        "よって -"+v+" の2の補数表現は "+res+"。",
+        "検算：2^"+bits+" - "+v+" = "+(Math.pow(2,bits)-v)+" で、その2進数が "+res+" と一致する。")};
+  }
+  /* 2の補数 -> 10進数 */
+  var bits2=8;
+  var val=pick([200,210,220,228,236,244,250,255]);
+  var bin=val.toString(2); while(bin.length<bits2)bin="0"+bin;
+  var dec=val-Math.pow(2,bits2);
+  return {q:"8 ビットの2の補数表現 "+bin+" が表す10進数はどれか。",
+    choices:makeChoices(dec,[val,-val,dec-1]),
+    exp:steps("手順1：先頭ビットが 1 なので、これは負の数を表す。",
+      "手順2：ビットパターンを符号なしとして読むと "+val+"。",
+      "手順3：2の補数では、先頭ビットが 1 の場合の値は「符号なしの値 - 2^8」で求められる。","　"+val+" - 256 = "+dec,
+      "よって答えは "+dec+"。",
+      "別解：反転して 1 を加えると絶対値が得られる。反転 → "+bin.split("").map(function(c){return c==="0"?"1":"0";}).join("")+"、+1 すると "+(-dec).toString(2)+" = "+(-dec)+" なので、値は -"+(-dec)+" = "+dec+"。")};
+}
+
+function genBase(diff){
+  var kind=rnd(0,3);
+  if(kind===0){ /* 10 -> 2 */
+    var v=pick([13,19,26,35,45,53,74,97,120,156,200,231]);
+    var bin=v.toString(2);
+    var work=[],n=v;
+    while(n>0){work.push(n+" ÷ 2 = "+Math.floor(n/2)+" あまり "+(n%2));n=Math.floor(n/2);}
+    var wrong=v.toString(2).split("").reverse().join("");
+    if(wrong===bin)wrong=(v+3).toString(2);
+    return {q:"10進数の "+v+" を2進数で表すとどうなるか。",
+      choices:makeChoices(bin,[wrong,(v+1).toString(2),(v-1).toString(2)]),
+      exp:steps("手順：2 で割り続け、あまりを下から読む。",work.join("\n"),
+        "あまりを最後のものから順に並べると "+bin+"。","よって答えは "+bin+"。",
+        "検算："+bin.split("").reverse().map(function(c,i){return c==="1"?"2^"+i:null;}).filter(Boolean).join(" + ")+" を合計すると "+v+" になる。")};
+  }
+  if(kind===1){ /* 2 -> 10 */
+    var v2=pick([22,29,43,58,77,105,142,173,209]);
+    var b=v2.toString(2);
+    var terms=b.split("").reverse().map(function(c,i){return c==="1"?Math.pow(2,i):null;}).filter(function(x){return x!==null;});
+    return {q:"2進数 "+b+" を10進数で表すとどうなるか。",
+      choices:makeChoices(v2,[v2+2,v2-4,v2+16]),
+      exp:steps("手順：各桁の重み（右から 1, 2, 4, 8, …）のうち、ビットが 1 のものを合計する。",
+        "　"+b+" の 1 である桁の重みは "+terms.join(", ")+"。",
+        "　合計 = "+terms.join(" + ")+" = "+v2,"よって答えは "+v2+"。")};
+  }
+  if(kind===2){ /* 10 -> 16 */
+    var v3=pick([26,47,90,154,175,203,255,300,418,687]);
+    var hex=v3.toString(16).toUpperCase();
+    return {q:"10進数の "+v3+" を16進数で表すとどうなるか。",
+      choices:makeChoices(hex,[(v3+1).toString(16).toUpperCase(),(v3-1).toString(16).toUpperCase(),v3.toString(16).toUpperCase().split("").reverse().join("")]),
+      exp:steps("手順1：16 で割り、あまりを下から読む。","　"+v3+" ÷ 16 = "+Math.floor(v3/16)+" あまり "+(v3%16),
+        (v3>=256?"　"+Math.floor(v3/16)+" ÷ 16 = "+Math.floor(v3/256)+" あまり "+(Math.floor(v3/16)%16)+"\n":""),
+        "手順2：あまり 10〜15 は A〜F の文字に置き換える。","よって答えは "+hex+"。")};
+  }
+  /* 2 -> 16 (4ビットずつ) */
+  var v4=pick([45,90,165,210,255,108,179]);
+  var b4=v4.toString(2); while(b4.length%4!==0)b4="0"+b4;
+  var groups=[]; for(var i=0;i<b4.length;i+=4)groups.push(b4.substr(i,4));
+  var h4=v4.toString(16).toUpperCase();
+  return {q:"2進数 "+b4+" を16進数で表すとどうなるか。",
+    choices:makeChoices(h4,[(v4+16).toString(16).toUpperCase(),(v4-1).toString(16).toUpperCase(),v4.toString(8)]),
+    exp:steps("手順1：2進数を右から4ビットずつに区切る。","　"+groups.join(" "),
+      "手順2：4ビットずつ16進数1桁に直す。","　"+groups.map(function(g){return g+" = "+parseInt(g,2).toString(16).toUpperCase();}).join("、"),
+      "よって答えは "+h4+"。")};
+}
+
+/* ===== 論理回路図（SVG）つき問題 ===== */
+function gateEval(type,ins){
+  if(type==="NOT")return ins[0]?0:1;
+  var a=ins[0],b=ins[1];
+  if(type==="AND")return (a&&b)?1:0;
+  if(type==="OR")return (a||b)?1:0;
+  if(type==="NAND")return (a&&b)?0:1;
+  if(type==="NOR")return (a||b)?0:1;
+  return a!==b?1:0; /* XOR */
+}
+
+function buildCircuit(diff){
+  var A=rnd(0,1),B=rnd(0,1);
+  var n=(diff==="ki")?rnd(1,2):(diff==="hy")?rnd(2,3):rnd(1,3);
+  var twoIn=["AND","OR","NAND","NOR","XOR"];
+  var sigs=[{name:"A",val:A,depth:0},{name:"B",val:B,depth:0}];
+  var gates=[];
+  for(var i=0;i<n;i++){
+    var type=(Math.random()<0.22)?"NOT":pick(twoIn);
+    var srcs=[];
+    if(i===0){
+      if(type==="NOT"){srcs=[rnd(0,1)];}
+      else{var f0=rnd(0,1);srcs=[f0,1-f0];}
+    }else if(type==="NOT"){
+      srcs=[sigs.length-1]; /* 直前のゲート出力を必ず使う（回路がつながるように） */
+    }else{
+      var prev=sigs.length-1;
+      var others=[];for(var s=0;s<sigs.length;s++){if(s!==prev)others.push(s);}
+      var other=pick(others);
+      srcs=(Math.random()<0.5)?[prev,other]:[other,prev];
+    }
+    var ins=srcs.map(function(s){return sigs[s].val;});
+    var out=gateEval(type,ins);
+    var depth=1+Math.max.apply(null,srcs.map(function(s){return sigs[s].depth;}));
+    gates.push({type:type,srcs:srcs,ins:ins,out:out,depth:depth});
+    sigs.push({name:"G"+(i+1),val:out,depth:depth});
+  }
+  return {A:A,B:B,gates:gates,sigs:sigs,out:sigs[sigs.length-1].val};
+}
+
+function gateBodyPath(type,x,t){
+  var cy=t+19;
+  if(type==="AND"||type==="NAND")
+    return "M "+x+" "+t+" h24 a19 19 0 0 1 0 38 h-24 Z";
+  if(type==="OR"||type==="NOR"||type==="XOR")
+    return "M "+x+" "+t+" C "+(x+11)+" "+(t+7)+" "+(x+11)+" "+(t+31)+" "+x+" "+(t+38)+
+      " C "+(x+15)+" "+(t+35)+" "+(x+30)+" "+(t+28)+" "+(x+43)+" "+cy+
+      " C "+(x+30)+" "+(t+10)+" "+(x+15)+" "+(t+3)+" "+x+" "+t+" Z";
+  return "M "+x+" "+t+" L "+x+" "+(t+38)+" L "+(x+36)+" "+cy+" Z"; /* NOT */
+}
+function gateOutX(type,x){
+  if(type==="NAND"||type==="NOR")return x+52;
+  if(type==="NOT")return x+45;
+  return x+43;
+}
+
+function circuitSVG(circ){
+  var gates=circ.gates;
+  var colSlot={};
+  gates.forEach(function(g){
+    var slot=colSlot[g.depth]||0;colSlot[g.depth]=slot+1;
+    g.x=88+(g.depth-1)*124;
+    g.cy=58+slot*86;
+  });
+  var maxSlot=1;Object.keys(colSlot).forEach(function(k){if(colSlot[k]>maxSlot)maxSlot=colSlot[k];});
+  var H=Math.max(168,58+(maxSlot-1)*86+72);
+  function sigOut(idx){
+    if(idx===0)return {x:54,y:46};
+    if(idx===1)return {x:54,y:110};
+    var g=gates[idx-2];return {x:gateOutX(g.type,g.x),y:g.cy};
+  }
+  var useCount={};
+  gates.forEach(function(g){g.srcs.forEach(function(s){useCount[s]=(useCount[s]||0)+1;});});
+  var el=[];
+  /* 配線 */
+  gates.forEach(function(g){
+    var ports=(g.type==="NOT")?[{x:g.x,y:g.cy}]:[{x:g.x,y:g.cy-10},{x:g.x,y:g.cy+10}];
+    g.srcs.forEach(function(s,pi){
+      var p0=sigOut(s),p1=ports[pi];
+      var mx=p0.x+Math.max(16,(p1.x-p0.x)/2);
+      el.push('<path d="M '+p0.x+' '+p0.y+' L '+mx+' '+p0.y+' L '+mx+' '+p1.y+' L '+p1.x+' '+p1.y+'" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>');
+    });
+  });
+  /* 分岐ドット */
+  Object.keys(useCount).forEach(function(k){
+    if(useCount[k]>=2){var p=sigOut(Number(k));el.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="2.6" fill="#9aa1ad"/>');}
+  });
+  /* 入力ラベル（値は設問の条件として図に表示する） */
+  el.push('<text x="2" y="50" font-size="13" fill="#f2f3f5" font-family="Consolas,Menlo,monospace">A = '+circ.A+'</text>');
+  el.push('<text x="2" y="114" font-size="13" fill="#f2f3f5" font-family="Consolas,Menlo,monospace">B = '+circ.B+'</text>');
+  /* ゲート本体・番号・種類 */
+  gates.forEach(function(g,i){
+    var t=g.cy-19;
+    if(g.type==="XOR")
+      el.push('<path d="M '+(g.x-6)+' '+t+' C '+(g.x+5)+' '+(t+7)+' '+(g.x+5)+' '+(t+31)+' '+(g.x-6)+' '+(t+38)+'" fill="none" stroke="#c9ced8" stroke-width="1.6"/>');
+    el.push('<path d="'+gateBodyPath(g.type,g.x,t)+'" fill="#1a1d24" stroke="#c9ced8" stroke-width="1.6"/>');
+    if(g.type==="NAND"||g.type==="NOR"||g.type==="NOT"){
+      var bcx=(g.type==="NOT")?(g.x+40.5):(g.x+47.5);
+      el.push('<circle cx="'+bcx+'" cy="'+g.cy+'" r="4.5" fill="#1a1d24" stroke="#c9ced8" stroke-width="1.6"/>');
+    }
+    el.push('<text x="'+(g.x+21)+'" y="'+(t-7)+'" font-size="10.5" fill="#6b7280" text-anchor="middle">G'+(i+1)+'</text>');
+    el.push('<text x="'+(g.x+21)+'" y="'+(t+54)+'" font-size="11" fill="#9aa1ad" text-anchor="middle">'+g.type+'</text>');
+  });
+  /* 出力端子 */
+  var last=gates[gates.length-1];
+  var ox=gateOutX(last.type,last.x);
+  el.push('<path d="M '+ox+' '+last.cy+' L '+(ox+22)+' '+last.cy+'" stroke="#9aa1ad" stroke-width="1.6" fill="none"/>');
+  el.push('<text x="'+(ox+27)+'" y="'+(last.cy+4)+'" font-size="12.5" fill="#f2f3f5">出力</text>');
+  var W=ox+27+34;
+  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="論理回路図">'+el.join("")+'</svg>';
+}
+
+function gateExpLine(g,i,sigs){
+  var name="G"+(i+1);
+  function nm(s){return sigs[s].name+"（= "+sigs[s].val+"）";}
+  var x=g.ins[0];
+  if(g.type==="NOT")
+    return "ゲート "+name+"（NOT）：入力は "+nm(g.srcs[0])+"。NOT は入力を反転させるので、"+x+" の反転 = "+g.out+"。よって "+name+" = "+g.out+"。";
+  var y=g.ins[1],a=nm(g.srcs[0]),b=nm(g.srcs[1]);
+  if(g.type==="AND")
+    return "ゲート "+name+"（AND）：入力は "+a+" と "+b+"。AND は両方が 1 のときだけ 1 になるので、"+x+" AND "+y+" = "+g.out+"。よって "+name+" = "+g.out+"。";
+  if(g.type==="OR")
+    return "ゲート "+name+"（OR）：入力は "+a+" と "+b+"。OR は少なくとも一方が 1 なら 1 になるので、"+x+" OR "+y+" = "+g.out+"。よって "+name+" = "+g.out+"。";
+  if(g.type==="XOR")
+    return "ゲート "+name+"（XOR）：入力は "+a+" と "+b+"。XOR は2つの値が異なるとき 1、同じとき 0 になるので、"+x+" と "+y+" は"+(x!==y?"異なる":"同じ")+"ため "+g.out+"。よって "+name+" = "+g.out+"。";
+  if(g.type==="NAND"){
+    var av=(x&&y)?1:0;
+    return "ゲート "+name+"（NAND）：まず AND を計算すると "+x+" AND "+y+" = "+av+"。NAND は AND の反転なので、"+av+" の反転 = "+g.out+"。よって "+name+" = "+g.out+"。";
+  }
+  var ov=(x||y)?1:0;
+  return "ゲート "+name+"（NOR）：まず OR を計算すると "+x+" OR "+y+" = "+ov+"。NOR は OR の反転なので、"+ov+" の反転 = "+g.out+"。よって "+name+" = "+g.out+"。";
+}
+
+function genLogicCircuit(diff){
+  var circ=buildCircuit(diff);
+  var gates=circ.gates,sigs=circ.sigs,outVal=circ.out;
+  var lines=["入力は A = "+circ.A+"、B = "+circ.B+"。図の左から順に、各ゲートの出力を計算する。"];
+  gates.forEach(function(g,i){lines.push(gateExpLine(g,i,sigs));});
+  lines.push("回路の出力は、最後のゲート "+sigs[sigs.length-1].name+" の出力なので "+outVal+"。");
+  var variant=0,tg=-1;
+  if(gates.length>=2){
+    var r=Math.random();
+    variant=(r<0.45)?0:(r<0.72)?1:2;
+    if(variant>0)tg=rnd(0,gates.length-2);
+  }
+  var q,choices;
+  if(variant===1){
+    var g1=gates[tg];
+    q="下の回路図で、入力 A = "+circ.A+"、B = "+circ.B+" のとき、途中のゲート "+sigs[tg+2].name+"（"+g1.type+"）の出力の値はいくつか。";
+    choices=makeChoices(g1.out,[1-g1.out]);
+    lines.push("問われているのは "+sigs[tg+2].name+" の出力なので、答えは "+g1.out+"。");
+  }else if(variant===2){
+    var g2=gates[tg],gn=sigs[tg+2].name;
+    var correct=gn+" = "+g2.out+"、出力 = "+outVal;
+    var wrongs=[];
+    for(var wx=0;wx<=1;wx++)for(var wy=0;wy<=1;wy++){
+      if(wx!==g2.out||wy!==outVal)wrongs.push(gn+" = "+wx+"、出力 = "+wy);
+    }
+    q="下の回路図で、入力 A = "+circ.A+"、B = "+circ.B+" のとき、ゲート "+gn+"（"+g2.type+"）の出力と、回路全体の出力の組み合わせとして正しいものはどれか。";
+    choices=makeChoices(correct,wrongs);
+    lines.push("よって正しい組み合わせは「"+correct+"」。");
+  }else{
+    q="下の回路図で、入力 A = "+circ.A+"、B = "+circ.B+" のとき、回路の出力の値はいくつか。";
+    choices=makeChoices(outVal,[1-outVal]);
+    lines.push("よって答えは "+outVal+"。");
+  }
+  return {q:q,svg:circuitSVG(circ),choices:choices,
+    exp:steps.apply(null,lines),
+    check:{a:circ.A,b:circ.B,
+      gates:gates.map(function(g){return {t:g.type,s:g.srcs.slice()};}),
+      variant:variant,tg:tg}};
+}
+
+function genLogic(diff){
+  if(Math.random()<0.5)return genLogicCircuit(diff);
+  var A=rnd(0,1),B=rnd(0,1),C=rnd(0,1);
+  var kind=rnd(0,2);
+  if(kind===0){
+    var val=(A&&!B)||C?1:0;
+    return {q:"A = "+A+"、B = "+B+"、C = "+C+" のとき、論理式 (A AND (NOT B)) OR C の値はいくつか。",
+      choices:makeChoices(val,[1-val]),
+      exp:steps("手順1：まず NOT B を計算する。B = "+B+" なので NOT B = "+(1-B)+"。",
+        "手順2：A AND (NOT B) = "+A+" AND "+(1-B)+" = "+((A&&(1-B))?1:0)+"。（AND は両方 1 のときだけ 1）",
+        "手順3：その結果と C の OR を取る。"+((A&&(1-B))?1:0)+" OR "+C+" = "+val+"。（OR はどちらか 1 なら 1）",
+        "よって答えは "+val+"。")};
+  }
+  if(kind===1){
+    var val2=(A!==B)?1:0;
+    return {q:"A = "+A+"、B = "+B+" のとき、A と B の排他的論理和（XOR）の値はいくつか。",
+      choices:makeChoices(val2,[1-val2]),
+      exp:steps("XOR は「2つの値が異なるとき 1、同じとき 0」になる演算。",
+        "A = "+A+"、B = "+B+" は"+(A!==B?"異なる":"同じ")+"ので、XOR = "+val2+"。",
+        "よって答えは "+val2+"。")};
+  }
+  var val3=!(A&&B)?1:0;
+  return {q:"A = "+A+"、B = "+B+" のとき、A と B の NAND（AND の否定）の値はいくつか。",
+    choices:makeChoices(val3,[1-val3]),
+    exp:steps("手順1：まず AND を計算する。"+A+" AND "+B+" = "+((A&&B)?1:0)+"。",
+      "手順2：NAND は AND の結果を反転させたもの。"+((A&&B)?1:0)+" の否定 = "+val3+"。",
+      "よって答えは "+val3+"。")};
+}
+
+function genAvail(diff){
+  var a=pick([0.8,0.9,0.95,0.85]);
+  var b=pick([0.8,0.9,0.7,0.95]);
+  var series=a*b;
+  var parallel=1-(1-a)*(1-b);
+  function f2(x){return (Math.round(x*10000)/10000).toString();}
+  if(Math.random()<0.5){
+    return {q:"稼働率 "+a+" の装置Aと稼働率 "+b+" の装置Bを直列に接続したシステム全体の稼働率はいくつか。",
+      choices:makeChoices(f2(series),[f2(parallel),f2((a+b)/2),f2(a+b-a*b*0)]),
+      exp:steps("直列接続では、両方の装置が動いているときだけシステムが動く。",
+        "手順：全体の稼働率 = Aの稼働率 × Bの稼働率","　= "+a+" × "+b+" = "+f2(series),
+        "よって答えは "+f2(series)+"。",
+        "ポイント：直列にすると稼働率は元のどれよりも低くなる。")};
+  }
+  return {q:"稼働率 "+a+" の装置Aと稼働率 "+b+" の装置Bを並列に接続したシステム全体の稼働率はいくつか。",
+    choices:makeChoices(f2(parallel),[f2(series),f2((a+b)/2),f2(1-(1-a)*b)]),
+    exp:steps("並列接続では、両方の装置が止まったときだけシステムが止まる。",
+      "手順1：各装置が止まる確率を求める。","　Aが止まる確率 = 1 - "+a+" = "+f2(1-a),"　Bが止まる確率 = 1 - "+b+" = "+f2(1-b),
+      "手順2：両方止まる確率 = "+f2(1-a)+" × "+f2(1-b)+" = "+f2((1-a)*(1-b))+"。",
+      "手順3：全体の稼働率 = 1 - "+f2((1-a)*(1-b))+" = "+f2(parallel)+"。",
+      "よって答えは "+f2(parallel)+"。",
+      "ポイント：並列にすると稼働率は元のどれよりも高くなる。")};
+}
+
+function genTrans(diff){
+  var sizeMB=pick([10,25,40,50,80,100,200,400]);
+  var speed=pick([10,20,50,100,100,200]);
+  var eff=pick([50,60,80,90]);
+  var bits=sizeMB*1000*1000*8; /* 伝送では 1MB=10^6 バイトで計算するのが通例 */
+  var effSpeed=speed*1000000*eff/100;
+  var sec=bits/effSpeed;
+  var secNoEff=bits/(speed*1000000);
+  var secByte=sizeMB/speed*(100/eff)*1000/1000*8/8* (8/ (1000/1000)); /* ダミー回避用に下で再計算 */
+  secByte=(sizeMB*8)/(speed*eff/100); /* MBをMbitに直し実効速度で割る近似（10^6同士で相殺） */
+  return {q:"伝送速度 "+speed+" Mbps の回線を使い、伝送効率が "+eff+"% のとき、"+sizeMB+" MB のデータを伝送するのにかかる時間は約何秒か。ただし、1 MB = 100万バイトとする。",
+    choices:makeChoices("約 "+Math.round(secByte)+" 秒",["約 "+Math.round(sizeMB*8/speed)+" 秒","約 "+Math.round(sizeMB/speed)+" 秒","約 "+Math.round(secByte*10)+" 秒"]),
+    exp:steps("手順1：データ量をビットに直す。","　"+sizeMB+" MB × 100万バイト × 8 ビット = "+fmt(sizeMB*8)+" Mビット（= "+(sizeMB*8)+" × 10^6 ビット）",
+      "手順2：実効伝送速度を求める。回線速度に伝送効率を掛ける。","　"+speed+" Mbps × "+eff+"% = "+(speed*eff/100)+" Mbps",
+      "手順3：時間を計算する。時間 = データ量 ÷ 実効伝送速度。","　"+(sizeMB*8)+" ÷ "+(speed*eff/100)+" = "+(Math.round(secByte*100)/100)+" 秒",
+      "よって約 "+Math.round(secByte)+" 秒。",
+      "注意：伝送時間の問題では、バイトとビットの換算（×8）を忘れるのが最も多いミス。")};
+}
+
+function genFloat(diff){
+  var kind=rnd(0,2);
+  if(kind===0){
+    var ebits=pick([129,130,131,126,125,132]);
+    var actual=ebits-127;
+    return {q:"IEEE 754 の単精度浮動小数点数（符号1ビット、指数部8ビット、仮数部23ビット）で、指数部のビットパターンが "+ebits.toString(2)+" のとき、実際の指数（2の何乗か）の値はいくつか。ただし指数部はバイアス 127 のエクセス表現とする。",
+      choices:makeChoices(actual,[ebits,actual+1,actual-1]),
+      exp:steps("手順1：指数部のビットパターンを10進数に直す。","　"+ebits.toString(2)+" = "+ebits,
+        "手順2：エクセス表現では、格納された値からバイアス 127 を引いたものが実際の指数。","　"+ebits+" - 127 = "+actual,
+        "よって実際の指数は "+actual+"（つまり仮数 × 2^"+actual+"）。")};
+  }
+  if(kind===1){
+    return {q:"10進数の 0.1 を2進数に変換するとどうなるか。",
+      choices:makeChoices("循環小数（無限に続く）になる",["有限の小数で正確に表せる","整数になる","0.0001 と正確に表せる"]),
+      exp:steps("手順：10進の小数を2進数に直すには、0.1 に 2 を掛け続けて整数部分を取り出す。",
+        "　0.1 × 2 = 0.2 → 0","　0.2 × 2 = 0.4 → 0","　0.4 × 2 = 0.8 → 0","　0.8 × 2 = 1.6 → 1","　0.6 × 2 = 1.2 → 1","　0.2 × 2 = 0.4 → 0 …",
+        "このあと 0.2 → 0.4 → 0.8 → 0.6 の繰り返しになり、割り切れない。",
+        "よって 0.1 は2進数では循環小数になり、コンピュータでは有限ビットで打ち切るため誤差（丸め誤差）が生じる。")};
+  }
+  return {q:"非常に大きな数と非常に小さな数を加算したとき、小さな数の情報が失われて結果が大きな数と等しくなってしまう誤差を何と呼ぶか。",
+    choices:makeChoices("情報落ち",["桁落ち","丸め誤差","打切り誤差"]),
+    exp:steps("情報落ち：浮動小数点数では表せる桁数が決まっているため、大きな数に小さな数を加えると、小さな数の下位の情報が仮数に入りきらず失われる。",
+      "区別：桁落ちは「ほぼ等しい数同士の引き算で有効桁数が減る」誤差。丸め誤差は「四捨五入などで生じる」誤差。",
+      "よって答えは情報落ち。")};
+}
+
+function genCpu(diff){
+  var kind=rnd(0,1);
+  if(kind===0){
+    var ghz=pick([2,3,4]);
+    var cpi=pick([1,2,4,5]);
+    var mips=ghz*1000/cpi;
+    return {q:"クロック周波数 "+ghz+" GHz、平均 CPI（1命令あたりのクロック数）が "+cpi+" の CPU の性能は約何 MIPS か。",
+      choices:makeChoices("約 "+fmt(mips)+" MIPS",["約 "+fmt(ghz*1000*cpi)+" MIPS","約 "+fmt(ghz*cpi)+" MIPS","約 "+fmt(ghz*1000/(cpi*2))+" MIPS"]),
+      exp:steps("手順1：クロック周波数を MHz に直す。"+ghz+" GHz = "+fmt(ghz*1000)+" MHz（= 1秒間に "+fmt(ghz*1000)+" × 10^6 回のクロック）。",
+        "手順2：1命令に "+cpi+" クロックかかるので、1秒間に実行できる命令数はクロック数を CPI で割る。",
+        "手順3：MIPS は「1秒間に実行できる命令数 ÷ 100万」。","　"+fmt(ghz*1000)+" ÷ "+cpi+" = "+fmt(mips),
+        "よって約 "+fmt(mips)+" MIPS。")};
+  }
+  var clock=pick([100,200,500]);
+  var inst=pick([2,4,5,10]);
+  var cpi2=pick([2,4,5]);
+  var cycles=inst*cpi2; /* 単位: 10^6命令 × CPI = 10^6サイクル */
+  var secv=cycles/clock;
+  return {q:"クロック周波数 "+clock+" MHz の CPU で、"+inst+"00万命令を実行する。各命令の平均 CPI が "+cpi2+" のとき、実行時間は何秒か。",
+    choices:makeChoices(secv+" 秒",[(secv*2)+" 秒",(secv/2)+" 秒",(inst*cpi2/(clock/10))+" 秒"]),
+    exp:steps("手順1：命令数は "+inst+"00万 = "+inst+" × 10^6 命令。",
+      "手順2：必要なクロック総数 = 命令数 × CPI = "+inst+" × 10^6 × "+cpi2+" = "+cycles+" × 10^6 サイクル。",
+      "手順3：クロック周波数 "+clock+" MHz は 1 秒間に "+clock+" × 10^6 サイクル進む。",
+      "手順4：実行時間 = "+cycles+" × 10^6 ÷ ("+clock+" × 10^6) = "+secv+" 秒。",
+      "よって答えは "+secv+" 秒。")};
+}
+
+function genMemory(diff){
+  var kind=rnd(0,1);
+  if(kind===0){
+    var n=pick([16,20,24,28,30]);
+    var bytes=Math.pow(2,n);
+    var disp=bytes>=Math.pow(2,30)?(bytes/Math.pow(2,30))+" GB":bytes>=Math.pow(2,20)?(bytes/Math.pow(2,20))+" MB":(bytes/1024)+" KB";
+    return {q:"アドレスバスが "+n+" ビットのコンピュータが直接指定できるメモリ容量は最大いくらか。ただし、1アドレスに1バイトが対応するものとする。",
+      choices:makeChoices(disp,[ (Math.pow(2,n+1)>=Math.pow(2,30)?(Math.pow(2,n+1)/Math.pow(2,30))+" GB":Math.pow(2,n+1)>=Math.pow(2,20)?(Math.pow(2,n+1)/Math.pow(2,20))+" MB":(Math.pow(2,n+1)/1024)+" KB"), n+" MB", (bytes/1000)+" KB"]),
+      exp:steps("手順1："+n+" ビットで表せるアドレスの数は 2^"+n+" 通り。",
+        "手順2：1アドレスに1バイト対応するので、容量 = 2^"+n+" バイト = "+fmt(bytes)+" バイト。",
+        "手順3：単位をそろえる。2^10 = 1024 なので、2^"+n+" バイト = "+disp+"。",
+        "よって答えは "+disp+"。")};
+  }
+  var w=pick([640,800,1024]);
+  var h=pick([480,600,768]);
+  var colors=pick([256,65536]);
+  var bitsPer=colors===256?8:16;
+  var total=w*h*bitsPer/8;
+  return {q:w+" × "+h+" ピクセルの画像を1ピクセルあたり "+colors+" 色で表すとき、画像データの容量は何バイトか（圧縮は考えない）。",
+    choices:makeChoices(fmt(total)+" バイト",[fmt(w*h)+" バイト",fmt(total*8)+" バイト",fmt(total/2)+" バイト"]),
+    exp:steps("手順1："+colors+" 色を表すには1ピクセルあたり "+bitsPer+" ビット必要（2^"+bitsPer+" = "+fmt(colors)+"）。",
+      "手順2：ピクセル総数 = "+w+" × "+h+" = "+fmt(w*h)+" ピクセル。",
+      "手順3：データ量 = "+fmt(w*h)+" × "+bitsPer+" ビット = "+fmt(w*h*bitsPer)+" ビット。",
+      "手順4：バイトに直す。"+fmt(w*h*bitsPer)+" ÷ 8 = "+fmt(total)+" バイト。",
+      "よって答えは "+fmt(total)+" バイト。")};
+}
+
+function genIp(diff){
+  var kind=rnd(0,1);
+  if(kind===0){
+    var prefix=pick([24,25,26,27,28,29]);
+    var hostbits=32-prefix;
+    var hosts=Math.pow(2,hostbits)-2;
+    return {q:"サブネットマスクが /"+prefix+"（255.255.255."+(256-Math.pow(2,hostbits))+"）のネットワークで、ホストに割り当て可能な IP アドレスの最大数はいくつか。",
+      choices:makeChoices(hosts,[Math.pow(2,hostbits),hosts-2,Math.pow(2,hostbits)+2]),
+      exp:steps("手順1：/"+prefix+" ではホスト部は 32 - "+prefix+" = "+hostbits+" ビット。",
+        "手順2：ホスト部のビットパターンは 2^"+hostbits+" = "+Math.pow(2,hostbits)+" 通り。",
+        "手順3：このうち、すべて 0 のパターン（ネットワークアドレス）と、すべて 1 のパターン（ブロードキャストアドレス）はホストに割り当てできない。",
+        "手順4：よって割り当て可能数は "+Math.pow(2,hostbits)+" - 2 = "+hosts+"。",
+        "よって答えは "+hosts+"。")};
+  }
+  var lastOct=pick([10,37,65,100,130,177,200,222]);
+  var prefix2=26;
+  var block=64;
+  var net=Math.floor(lastOct/block)*block;
+  return {q:"IP アドレス 192.168.1."+lastOct+" にサブネットマスク 255.255.255.192（/26）を適用したとき、ネットワークアドレスはどれか。",
+    choices:makeChoices("192.168.1."+net,["192.168.1.0","192.168.1."+(net+block>255?net:net+block),"192.168.1."+lastOct]),
+    exp:steps("手順1：/26 では第4オクテットは 64 ごとに区切られる（ブロックサイズ = 256 - 192 = 64）。",
+      "手順2：ネットワークの区切りは 0, 64, 128, 192, 256 となる。",
+      "手順3："+lastOct+" が入る区間は "+net+" 〜 "+(net+block-1)+" なので、ネットワークアドレスはその先頭の 192.168.1."+net+"。",
+      "よって答えは 192.168.1."+net+"。",
+      "（ビット演算でも確認できる："+lastOct+" AND 192 = "+net+"）")};
+}
+
+function numStr(x){var v=Math.round(x*100)/100;return String(v);}
+
+/* ===== キャッシュメモリ ===== */
+function genCache(diff){
+  var kind=rnd(0,2);
+  if(kind===0){ /* 実効アクセス時間（基本形） */
+    var h=pick([80,85,90,95]),tc=pick([10,20]),tm=pick([60,80,100]);
+    var eff=h/100*tc+(100-h)/100*tm;
+    var swap=h/100*tm+(100-h)/100*tc;
+    var both=tc+(100-h)/100*tm;
+    return {q:"キャッシュメモリのヒット率が "+h+" %、キャッシュのアクセス時間が "+tc+" ナノ秒、主記憶のアクセス時間が "+tm+" ナノ秒のとき、実効アクセス時間は何ナノ秒か。",
+      choices:makeChoices(numStr(eff)+" ナノ秒",[numStr(swap)+" ナノ秒",numStr(both)+" ナノ秒",numStr(tm)+" ナノ秒"]),
+      exp:steps("手順1：ヒットした場合にかかる時間の寄与を計算する。","　"+tc+" × "+(h/100)+" = "+numStr(tc*h/100)+" ナノ秒",
+        "手順2：ミスした場合にかかる時間の寄与を計算する。ミスの割合は 100 - "+h+" = "+(100-h)+" %。","　"+tm+" × "+((100-h)/100)+" = "+numStr(tm*(100-h)/100)+" ナノ秒",
+        "手順3：両方を合計する。","　実効アクセス時間 = "+numStr(tc*h/100)+" + "+numStr(tm*(100-h)/100)+" = "+numStr(eff)+" ナノ秒",
+        "よって答えは "+numStr(eff)+" ナノ秒。",
+        "ポイント：ヒット率が高いほど、実効アクセス時間はキャッシュのアクセス時間に近づく。")};
+  }
+  if(kind===1){ /* ミスペナルティ形式 */
+    var h2=pick([80,90,95]),tc2=pick([10,20]),pen=pick([50,90,190]);
+    var eff2=tc2+(100-h2)/100*pen;
+    return {q:"ある計算機では、キャッシュにヒットすると "+tc2+" ナノ秒でアクセスでき、ミスすると追加で "+pen+" ナノ秒がかかる。ヒット率が "+h2+" % のとき、実効アクセス時間は何ナノ秒か。",
+      choices:makeChoices(numStr(eff2)+" ナノ秒",[numStr(tc2+(100-h2)/100*pen*2)+" ナノ秒",numStr(tc2+pen)+" ナノ秒",numStr(tc2)+" ナノ秒"]),
+      exp:steps("手順1：ミスの割合を求める。100 - "+h2+" = "+(100-h2)+" %（= "+((100-h2)/100)+"）。",
+        "手順2：ミスによる追加時間の平均は、追加時間 × ミスの割合。","　"+pen+" × "+((100-h2)/100)+" = "+numStr(pen*(100-h2)/100)+" ナノ秒",
+        "手順3：ヒット時の時間に加える。","　実効アクセス時間 = "+tc2+" + "+numStr(pen*(100-h2)/100)+" = "+numStr(eff2)+" ナノ秒",
+        "よって答えは "+numStr(eff2)+" ナノ秒。")};
+  }
+  /* ヒット回数・ミス回数 */
+  var N=pick([500,1000,2000]),h3=pick([80,85,90,95]);
+  var hit=N*h3/100,miss=N-hit;
+  var askHit=Math.random()<0.5;
+  var ans=askHit?hit:miss;
+  return {q:"キャッシュメモリへのアクセスが "+fmt(N)+" 回あり、ヒット率が "+h3+" % であった。このとき、キャッシュに"+(askHit?"ヒットした":"ヒットしなかった（ミスした）")+"回数は何回か。",
+    choices:makeChoices(fmt(ans)+" 回",[fmt(askHit?miss:hit)+" 回",fmt(N*h3/100/2)+" 回",fmt(N)+" 回"]),
+    exp:steps("手順1：ヒット回数を求める。アクセス回数 × ヒット率。","　"+fmt(N)+" × "+(h3/100)+" = "+fmt(hit)+" 回",
+      "手順2：ミス回数は全体からヒット回数を引いたもの。","　"+fmt(N)+" - "+fmt(hit)+" = "+fmt(miss)+" 回",
+      "よって"+(askHit?"ヒットした":"ミスした")+"回数は "+fmt(ans)+" 回。")};
+}
+
+/* ===== 確率・統計 ===== */
+function gcd2(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
+function fracStr(n,d){var g=gcd2(n,d);return (n/g)+"/"+(d/g);}
+function combCalc(n,r){var v=1;for(var i=0;i<r;i++)v=v*(n-i)/(i+1);return v;}
+function permCalc(n,r){var v=1;for(var i=0;i<r;i++)v=v*(n-i);return v;}
+function genProb(diff){
+  var kind=(diff==="ki")?pick([0,2]):rnd(0,3);
+  if(kind===0){ /* 組合せ */
+    var pr=pick([[6,2],[7,2],[7,3],[8,2],[8,3],[9,2],[9,3],[10,2],[10,3],[6,3],[5,2]]);
+    var n=pr[0],r=pr[1],ans=combCalc(n,r);
+    var numTerms=[],denTerms=[],nv=1,dv=1;
+    for(var i=0;i<r;i++){numTerms.push(n-i);nv*=n-i;denTerms.push(r-i);dv*=r-i;}
+    return {q:"異なる "+n+" 個のものから "+r+" 個を選ぶ組合せの数はいくつか。",
+      choices:makeChoices(fmt(ans),[fmt(permCalc(n,r)),fmt(ans+ (n)),fmt(combCalc(n,r+1))]),
+      exp:steps("手順：組合せの数 nCr は、順列 nPr を「選んだ "+r+" 個の並べ方の数 "+r+"!」で割って求める。",
+        "　分子（並べ方）= "+numTerms.join(" × ")+" = "+fmt(nv),
+        "　分母（"+r+"!）= "+denTerms.join(" × ")+" = "+fmt(dv),
+        "　nCr = "+fmt(nv)+" ÷ "+fmt(dv)+" = "+fmt(ans),
+        "よって答えは "+fmt(ans)+" 通り。",
+        "ポイント：組合せでは順序を区別しないため、順列より数が少なくなる。")};
+  }
+  if(kind===1){ /* 順列 */
+    var pr2=pick([[5,2],[5,3],[6,2],[6,3],[7,2],[7,3],[8,2],[8,3]]);
+    var n2=pr2[0],r2=pr2[1],ans2=permCalc(n2,r2);
+    var terms2=[];for(var j=0;j<r2;j++)terms2.push(n2-j);
+    return {q:"異なる "+n2+" 個のものから "+r2+" 個を選んで並べる順列の数はいくつか。",
+      choices:makeChoices(fmt(ans2),[fmt(combCalc(n2,r2)),fmt(ans2*2),fmt(permCalc(n2,r2-1))]),
+      exp:steps("手順：順列 nPr は、1番目に "+n2+" 通り、2番目に "+(n2-1)+" 通り、…と掛けていく（"+r2+" 個分）。",
+        "　"+terms2.join(" × ")+" = "+fmt(ans2),
+        "よって答えは "+fmt(ans2)+" 通り。",
+        "ポイント：順列は順序を区別する。組合せ nCr と間違えないこと。")};
+  }
+  if(kind===2){ /* サイコロの和 */
+    var sd=pick([{s:5,c:4},{s:6,c:5},{s:7,c:6},{s:8,c:5},{s:9,c:4}]);
+    var pairs=[];
+    for(var d1=1;d1<=6;d1++){var d2=sd.s-d1;if(d2>=1&&d2<=6)pairs.push("("+d1+", "+d2+")");}
+    var correct=fracStr(sd.c,36);
+    return {q:"2 個のサイコロを同時に投げるとき、出た目の和が "+sd.s+" になる確率はいくつか。",
+      choices:makeChoices(correct,[fracStr(sd.c+1,36),fracStr(sd.c-1,36),fracStr(sd.c+3,36)]),
+      exp:steps("手順1：すべての目の出方は 6 × 6 = 36 通り。",
+        "手順2：和が "+sd.s+" になる組合せは "+pairs.join("、")+" の "+sd.c+" 通り。",
+        "手順3：確率 = "+sd.c+" / 36。約分すると "+correct+"。",
+        "よって答えは "+correct+"。")};
+  }
+  /* くじの期待値 */
+  var set=pick([
+    {items:[[1000,2],[500,3],[0,5]]},
+    {items:[[500,4],[100,5],[0,1]]},
+    {items:[[2000,1],[1000,2],[500,4],[0,3]]}
+  ]);
+  var total=0,sum=0,lines=[];
+  set.items.forEach(function(it){total+=it[1];sum+=it[0]*it[1];});
+  var ev=sum/total;
+  set.items.forEach(function(it){lines.push("　"+it[0]+" 円 × "+it[1]+" 本 = "+fmt(it[0]*it[1])+" 円");});
+  var desc=set.items.map(function(it){return it[0]===0?("外れ "+it[1]+" 本"):(it[0]+" 円の当たり "+it[1]+" 本");}).join("、");
+  return {q:"くじが合計 "+total+" 本あり、内訳は "+desc+" である。くじを 1 本引くとき、得られる金額の期待値は何円か。",
+    choices:makeChoices(fmt(ev)+" 円",[fmt(sum)+" 円",fmt(ev*2)+" 円",fmt(Math.round(ev/2))+" 円"]),
+    exp:steps.apply(null,["手順1：当たり金額の合計を求める。"].concat(lines).concat([
+      "　合計 = "+fmt(sum)+" 円（くじは全部で "+total+" 本）",
+      "手順2：期待値 = 金額の合計 ÷ くじの総数。","　"+fmt(sum)+" ÷ "+total+" = "+fmt(ev)+" 円",
+      "よって期待値は "+fmt(ev)+" 円。"]))};
+}
+
+/* ===== OS計算（ページ置換・TLB・ターンアラウンド） ===== */
+function genOsCalc(diff){
+  var kind=(diff==="ki")?pick([1,2]):rnd(0,2);
+  if(kind===0){ /* FIFO ページ置換 */
+    var F=3,refs=null,faults=0,hitCount=0,tries=0;
+    while(tries<200){
+      tries++;
+      refs=[];for(var i=0;i<8;i++)refs.push(rnd(1,5));
+      var fr=[],f=0;
+      refs.forEach(function(r){if(fr.indexOf(r)>=0){}else{f++;if(fr.length<F)fr.push(r);else{fr.shift();fr.push(r);}}});
+      faults=f;hitCount=8-f;
+      if(faults>=5&&faults<=7&&hitCount>=2)break;
+    }
+    var frames=[],fc=0,lines=["ページ枠は "+F+" 個で、初期状態では空。FIFO は「最も古く入ったページ」から置き換える。"];
+    refs.forEach(function(r,idx){
+      if(frames.indexOf(r)>=0){
+        lines.push("参照 "+(idx+1)+"（ページ "+r+"）：枠内にある → ヒット。枠は ["+frames.join(", ")+"] のまま。");
+      }else{
+        fc++;
+        if(frames.length<F){frames.push(r);lines.push("参照 "+(idx+1)+"（ページ "+r+"）：ない → フォルト "+fc+" 回目。空き枠に入れる。枠は ["+frames.join(", ")+"]。");}
+        else{var out=frames.shift();frames.push(r);lines.push("参照 "+(idx+1)+"（ページ "+r+"）：ない → フォルト "+fc+" 回目。最も古いページ "+out+" と置き換える。枠は ["+frames.join(", ")+"]。");}
+      }
+    });
+    lines.push("よってページフォルトは合計 "+fc+" 回。");
+    return {q:"ページ置換アルゴリズム FIFO を使い、ページ枠が "+F+" 個のとき、ページ参照列 "+refs.join(", ")+" に対するページフォルトの回数は何回か。ただし、初期状態で枠は空とする。",
+      choices:makeChoices(fc+" 回",[(fc-1)+" 回",(fc+1)+" 回",(fc+2)+" 回"]),
+      exp:steps.apply(null,lines)};
+  }
+  if(kind===1){ /* TLB 実効アクセス時間 */
+    var h=pick([80,90,95]),tlb=10,mem=100;
+    var hitT=tlb+mem,missT=tlb+2*mem;
+    var eat=h/100*hitT+(100-h)/100*missT;
+    return {q:"TLB（変換バッファ）のヒット率が "+h+" %、TLB の参照時間が "+tlb+" ナノ秒、主記憶のアクセス時間が "+mem+" ナノ秒のとき、実効アクセス時間は何ナノ秒か。ただし、TLB にヒットした場合は主記憶を 1 回、ミスした場合はページテーブルとデータのために主記憶を 2 回アクセスするものとする。",
+      choices:makeChoices(numStr(eat)+" ナノ秒",[numStr(hitT)+" ナノ秒",numStr(missT)+" ナノ秒",numStr(mem)+" ナノ秒"]),
+      exp:steps("手順1：ヒットした場合の時間は、TLB 参照 + 主記憶 1 回。","　"+tlb+" + "+mem+" = "+hitT+" ナノ秒",
+        "手順2：ミスした場合の時間は、TLB 参照 + 主記憶 2 回。","　"+tlb+" + "+mem+" × 2 = "+missT+" ナノ秒",
+        "手順3：ヒット率で重み付けして平均する。","　"+hitT+" × "+(h/100)+" + "+missT+" × "+((100-h)/100)+" = "+numStr(eat)+" ナノ秒",
+        "よって答えは "+numStr(eat)+" ナノ秒。")};
+  }
+  /* ターンアラウンド時間（FCFS） */
+  var jobs=pick([[4,4,4],[3,3,6],[2,2,5],[6,3,3],[5,5,2],[1,4,4]]);
+  var comp=[],acc=0;
+  jobs.forEach(function(t){acc+=t;comp.push(acc);});
+  var askAvg=Math.random()<0.5;
+  var avg=comp.reduce(function(a,b){return a+b;},0)/3;
+  var ans=askAvg?avg:comp[2];
+  var lines2=["3 つのジョブ A, B, C が時刻 0 に同時に到着し、到着順（A → B → C）に処理する。各ジョブの処理時間は A = "+jobs[0]+"、B = "+jobs[1]+"、C = "+jobs[2]+"。"];
+  lines2.push("手順：前のジョブが終わるまで次は始まらないので、終了時刻は処理時間の累積になる。");
+  lines2.push("　A の終了時刻 = "+comp[0]+"、B の終了時刻 = "+jobs[0]+" + "+jobs[1]+" = "+comp[1]+"、C の終了時刻 = "+comp[1]+" + "+jobs[2]+" = "+comp[2]+"。");
+  lines2.push("ターンアラウンド時間は「終了時刻 - 到着時刻」で、到着は全て時刻 0 なので終了時刻そのものになる。");
+  if(askAvg)lines2.push("平均 = ("+comp[0]+" + "+comp[1]+" + "+comp[2]+") ÷ 3 = "+avg+"。よって答えは "+avg+"。");
+  else lines2.push("よって C のターンアラウンド時間は "+comp[2]+"。");
+  return {q:"ジョブ A, B, C が時刻 0 に同時に到着し、到着順に 1 つずつ処理される。処理時間は A = "+jobs[0]+"、B = "+jobs[1]+"、C = "+jobs[2]+" である。"+(askAvg?"平均ターンアラウンド時間はいくつか。":"ジョブ C のターンアラウンド時間はいくつか。"),
+    choices:makeChoices(String(ans),[String(comp[0]),String(comp[1]),String(jobs[0]+jobs[1]+jobs[2])]),
+    exp:steps.apply(null,lines2)};
+}
+
+/* ===== ハッシュ表 ===== */
+function genHash(diff){
+  var m=pick([7,11,13]);
+  var kind=(diff==="ki")?rnd(0,1):rnd(0,2);
+  if(kind===0){ /* 格納位置 */
+    var k=rnd(20,99),pos=k%m;
+    return {q:"ハッシュ関数 h(k) = k mod "+m+" を使うハッシュ表に、キー "+k+" を格納する。格納位置はどこか。",
+      choices:makeChoices(String(pos),[String((pos+1)%m),String((pos+m-1)%m),String(k%(m+1))]),
+      exp:steps("手順：ハッシュ関数は「キーを "+m+" で割った余り」。","　"+k+" ÷ "+m+" = "+Math.floor(k/m)+" あまり "+pos,
+        "よって格納位置は "+pos+"。",
+        "ポイント：商ではなく余りが位置になる。")};
+  }
+  if(kind===1){ /* 衝突するキー */
+    var t=rnd(15,60),tmod=t%m;
+    var correct=t+m*rnd(1,3);
+    var wrongs=[];
+    while(wrongs.length<3){var w=rnd(10,99);if(w%m!==tmod&&w!==t&&wrongs.indexOf(w)<0)wrongs.push(w);}
+    var lines=["手順：各キーを "+m+" で割った余りを求め、キー "+t+" の余り "+tmod+" と同じものを探す。"];
+    lines.push("　キー "+t+"："+t+" mod "+m+" = "+tmod+"（基準）");
+    lines.push("　キー "+correct+"："+correct+" mod "+m+" = "+(correct%m)+" → 同じ位置になり衝突する");
+    wrongs.forEach(function(w){lines.push("　キー "+w+"："+w+" mod "+m+" = "+(w%m)+" → 位置が異なる");});
+    lines.push("よって答えは "+correct+"。");
+    return {q:"ハッシュ関数 h(k) = k mod "+m+" を使うハッシュ表で、キー "+t+" と同じ位置に格納され、衝突するキーはどれか。",
+      choices:makeChoices(String(correct),wrongs.map(String)),
+      exp:steps.apply(null,lines)};
+  }
+  /* 最初に衝突が起きるキー */
+  var used={},keys=[],guard=0;
+  while(keys.length<4&&guard<500){guard++;var kk=rnd(11,60);if(!used[kk%m]){used[kk%m]=1;keys.push(kk);}}
+  var ti=rnd(0,keys.length-1);
+  var collider=keys[ti]+m*rnd(1,3);
+  var posIdx=rnd(ti+1,keys.length); /* 衝突相手のキーより後ろに入れる（先に入れると相手の格納時に衝突が起きてしまう） */
+  keys.splice(posIdx,0,collider);
+  var seen={},lines2=["手順：キーを順に、"+m+" で割った余り（格納位置）を調べていく。"];
+  var answer=posIdx+1;
+  keys.forEach(function(k2,idx){
+    var r2=k2%m;
+    if(seen[r2]){lines2.push("　"+(idx+1)+" 番目 キー "+k2+"："+k2+" mod "+m+" = "+r2+" → 位置 "+r2+" は既に使われている → ここで初めて衝突する。");}
+    else{seen[r2]=1;lines2.push("　"+(idx+1)+" 番目 キー "+k2+"："+k2+" mod "+m+" = "+r2+" → 空いているので格納できる。");}
+  });
+  lines2.push("よって、最初に衝突が起きるのは "+answer+" 番目のキー "+collider+"。");
+  return {q:"ハッシュ関数 h(k) = k mod "+m+" を使う空のハッシュ表に、キー "+keys.join(", ")+" の順で格納していく。最初に衝突が起きるのは何番目に格納するキーか。",
+    choices:makeChoices(answer+" 番目",[(answer-1)+" 番目",(answer+1)+" 番目",keys.length+" 番目"]),
+    exp:steps.apply(null,lines2)};
+}
+
+/* ===== マルチメディア（画像・音声のデータ量） ===== */
+function genMedia(diff){
+  var kind=rnd(0,3);
+  if(kind===0){ /* 画像データ量 */
+    var img=pick([
+      {w:1024,h:768,bpp:24},{w:640,h:480,bpp:24},{w:1024,h:1024,bpp:8},
+      {w:512,h:512,bpp:16},{w:2048,h:1024,bpp:24},{w:640,h:480,bpp:8},{w:256,h:256,bpp:24}
+    ]);
+    var bytes=img.w*img.h*img.bpp/8;
+    var useMB=bytes>=1048576;
+    var ans=useMB?bytes/1048576:bytes/1024;
+    var unit=useMB?"MB":"KB";
+    var altBytes=img.w*img.h*(img.bpp===24?16:24)/8;
+    var alt=useMB?altBytes/1048576:altBytes/1024;
+    var colorName=img.bpp===8?"256 色":(img.bpp===16?"65,536 色":"フルカラー（約 1,677 万色）");
+    return {q:"解像度 "+fmt(img.w)+" × "+fmt(img.h)+" 画素、"+colorName+"（1 画素あたり "+img.bpp+" ビット）の画像を、圧縮せずに保存するときのデータ量は何 "+unit+" か。ただし、1 KB = 1,024 バイト、1 MB = 1,024 KB とする。",
+      choices:makeChoices(numStr(ans)+" "+unit,[numStr(ans*2)+" "+unit,numStr(ans/2)+" "+unit,numStr(alt)+" "+unit]),
+      exp:steps("手順1：画素数の合計を求める。","　"+fmt(img.w)+" × "+fmt(img.h)+" = "+fmt(img.w*img.h)+" 画素",
+        "手順2：1 画素あたり "+img.bpp+" ビットなので、全体のビット数は","　"+fmt(img.w*img.h)+" × "+img.bpp+" = "+fmt(img.w*img.h*img.bpp)+" ビット",
+        "手順3：バイトに直す（÷ 8）。","　"+fmt(img.w*img.h*img.bpp)+" ÷ 8 = "+fmt(bytes)+" バイト",
+        "手順4："+unit+" に直す（"+(useMB?"÷ 1,024 ÷ 1,024":"÷ 1,024")+"）。","　"+fmt(bytes)+" バイト = "+numStr(ans)+" "+unit,
+        "よって答えは "+numStr(ans)+" "+unit+"。",
+        "ポイント：ビットとバイトの換算（÷ 8）を忘れるのが典型的なミス。")};
+  }
+  if(kind===1){ /* 音声データ量 */
+    var ch=pick([1,2]),sec=pick([5,10,30]);
+    var bytesA=44100*2*ch*sec;
+    var ansA=bytesA/1000;
+    return {q:"サンプリング周波数 44.1 kHz、量子化ビット数 16 ビット、"+(ch===2?"ステレオ（2 チャネル）":"モノラル（1 チャネル）")+"で "+sec+" 秒間の音声を、圧縮せずに記録するときのデータ量は何 KB か。ただし、1 KB = 1,000 バイトとする。",
+      choices:makeChoices(fmt(ansA)+" KB",[fmt(ansA*2)+" KB",fmt(ansA/2)+" KB",fmt(ansA*8)+" KB"]),
+      exp:steps("手順1：1 秒あたりのビット数を求める。サンプリング周波数 × 量子化ビット数 × チャネル数。","　44,100 × 16 × "+ch+" = "+fmt(44100*16*ch)+" ビット",
+        "手順2：バイトに直す（÷ 8）。","　"+fmt(44100*16*ch)+" ÷ 8 = "+fmt(44100*2*ch)+" バイト（1 秒あたり）",
+        "手順3："+sec+" 秒分に直す。","　"+fmt(44100*2*ch)+" × "+sec+" = "+fmt(bytesA)+" バイト",
+        "手順4：KB に直す（÷ 1,000）。","　"+fmt(bytesA)+" ÷ 1,000 = "+fmt(ansA)+" KB",
+        "よって答えは "+fmt(ansA)+" KB。")};
+  }
+  if(kind===2){ /* 色数 → ビット数 */
+    var cc=pick([{c:"256",b:8},{c:"65,536",b:16},{c:"16,777,216",b:24},{c:"16",b:4},{c:"4,096",b:12}]);
+    return {q:cc.c+" 色を表す画像では、1 画素の色を表すのに何ビット必要か。",
+      choices:makeChoices(cc.b+" ビット",[(cc.b-8>0?cc.b-8:cc.b+8)+" ビット",(cc.b+8)+" ビット",(cc.b*2)+" ビット"]),
+      exp:steps("手順：n ビットで表せる色の数は 2^n 通り。2^n が "+cc.c+" になる n を探す。",
+        "　2^"+cc.b+" = "+fmt(Math.pow(2,cc.b))+" 通りで、ちょうど "+cc.c+" 色を表せる。",
+        "よって答えは "+cc.b+" ビット。",
+        "ポイント：256 色 = 8 ビット、フルカラー 16,777,216 色 = 24 ビットは暗記しておくと速い。")};
+  }
+  /* サンプリング：1秒あたりのビット数 */
+  var bits=pick([8,16]),chn=pick([1,2]);
+  var perSec=44100*bits*chn;
+  return {q:"サンプリング周波数 44.1 kHz、量子化ビット数 "+bits+" ビット、"+(chn===2?"ステレオ（2 チャネル）":"モノラル（1 チャネル）")+"の音声では、1 秒あたり何ビットのデータが記録されるか。",
+    choices:makeChoices(fmt(perSec)+" ビット",[fmt(perSec/8)+" ビット",fmt(perSec*8)+" ビット",fmt(44100*bits)+" ビット"].filter(function(v,i,a){return v!==fmt(perSec)+" ビット"||i===0;})),
+    exp:steps("手順：1 秒あたりのビット数 = サンプリング周波数 × 量子化ビット数 × チャネル数。",
+      "　44,100 × "+bits+" × "+chn+" = "+fmt(perSec)+" ビット",
+      "よって答えは "+fmt(perSec)+" ビット。",
+      "ポイント：サンプリング周波数は「1 秒間に何回測るか」。1 回の測定が量子化ビット数ぶんのデータになる。")};
+}
+
+var GEN_UNITS=[
+ {id:"gen-unit", name:"単位換算", meta:"bit / Byte / KB / MB / GB", fn:genUnitConv},
+ {id:"gen-twos", name:"2の補数と表現範囲", meta:"符号付き整数", fn:genTwos},
+ {id:"gen-base", name:"進数変換", meta:"2進数 / 10進数 / 16進数", fn:genBase},
+ {id:"gen-logic", name:"論理演算・論理回路", meta:"AND / OR / NOT / XOR / NAND ／ 回路図", fn:genLogic},
+ {id:"gen-avail", name:"稼働率", meta:"直列接続 / 並列接続", fn:genAvail},
+ {id:"gen-trans", name:"伝送時間", meta:"伝送効率・実効速度", fn:genTrans},
+ {id:"gen-float", name:"浮動小数点と誤差", meta:"IEEE 754 / 情報落ち", fn:genFloat},
+ {id:"gen-cpu", name:"CPU性能", meta:"クロック / CPI / MIPS", fn:genCpu},
+ {id:"gen-mem", name:"記憶容量", meta:"アドレス空間 / 画像データ", fn:genMemory},
+ {id:"gen-ip", name:"IPアドレス・サブネット", meta:"CIDR / ホスト数", fn:genIp},
+ {id:"gen-cache", name:"キャッシュメモリ", meta:"ヒット率 / 実効アクセス時間", fn:genCache},
+ {id:"gen-prob", name:"確率・統計", meta:"組合せ / 順列 / 確率 / 期待値", fn:genProb},
+ {id:"gen-oscalc", name:"OS計算", meta:"ページ置換 FIFO / TLB / ターンアラウンド", fn:genOsCalc},
+ {id:"gen-hash", name:"ハッシュ表", meta:"剰余による格納位置 / 衝突", fn:genHash},
+ {id:"gen-media", name:"マルチメディア", meta:"画像 / 音声のデータ量", fn:genMedia}
+];
+
+/* ================= 固定問題（全て自作） ================= */
+/* 形式: {d:"ki"=基礎|"hy"=標準, q, code(任意), ch:[選択肢], a:正解index, exp} */
+var FIXED={};
+FIXED["code-read"]=[
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"total = 0\nfor i in range(1, 5):\n total = total + i\nprint(total)",ch:["10","15","6","20"],a:0,exp:"手順：ループは i = 1, 2, 3, 4 の順に実行される（range(1, 5) は 5 を含まない）。\n　i=1：total = 0 + 1 = 1\n　i=2：total = 1 + 2 = 3\n　i=3：total = 3 + 3 = 6\n　i=4：total = 6 + 4 = 10\nよって出力は 10。"},
+{d:"ki",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int x = 5;\nx = x * 2 + 3;\nprintf(\"%d\", x);",ch:["13","16","10","8"],a:0,exp:"手順1：x に 5 が入っている。\n手順2：x * 2 + 3 を計算する。掛け算が先なので 5 × 2 = 10、10 + 3 = 13。\n手順3：その 13 が x に代入され、出力される。\nよって出力は 13。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"a = [3, 1, 4, 1, 5]\nprint(len(a))",ch:["5","4","14","15"],a:0,exp:"len はリストの要素の数を返す。a の要素は 3, 1, 4, 1, 5 の 5 個なので、出力は 5。\n（要素の合計 14 ではない点に注意）"},
+{d:"ki",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int i;\nint s = 0;\nfor (i = 0; i < 4; i++) {\n s = s + 2;\n}\nprintf(\"%d\", s);",ch:["8","6","10","4"],a:0,exp:"手順：ループは i = 0, 1, 2, 3 の 4 回実行される。\n各回で s に 2 が加わるので、s は 2 → 4 → 6 → 8 と増える。\nよって出力は 8。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される文字列はどれか。",code:"s = \"abcde\"\nprint(s[1:3])",ch:["bc","abc","bcd","ab"],a:0,exp:"手順：文字列の位置は 0 から数える。s[0]='a', s[1]='b', s[2]='c', s[3]='d', s[4]='e'。\nスライス s[1:3] は位置 1 から位置 3 の直前（位置 2）までを取り出すので 'bc'。\nよって出力は bc。"},
+{d:"hy",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"def f(n):\n if n <= 1:\n return 1\n return n * f(n - 1)\n\nprint(f(4))",ch:["24","10","16","4"],a:0,exp:"手順：再帰呼び出しを展開する。\n　f(4) = 4 × f(3)\n　f(3) = 3 × f(2)\n　f(2) = 2 × f(1)\n　f(1) = 1（n <= 1 なのでそのまま返す）\n戻りながら掛けると 2 × 1 = 2、3 × 2 = 6、4 × 6 = 24。\nよって出力は 24（これは 4 の階乗）。"},
+{d:"hy",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int a = 17;\nint b = 5;\nprintf(\"%d\", a % b);",ch:["2","3","3.4","0"],a:0,exp:"% は割り算の余りを求める演算子。\n17 ÷ 5 = 3 あまり 2（5 × 3 = 15、17 - 15 = 2）。\nよって出力は 2。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"x = 7\nif x % 2 == 0:\n print(\"even\")\nelse:\n print(\"odd\")",ch:["odd","even","7","0"],a:0,exp:"手順1：7 % 2 は 7 ÷ 2 の余りで 1。\n手順2：条件 x % 2 == 0 は「1 == 0」で成り立たない。\n手順3：よって else 側が実行され、出力は odd。"},
+{d:"hy",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int a[5] = {10, 20, 30, 40, 50};\nint s = 0;\nfor (int i = 0; i < 5; i += 2) {\n s += a[i];\n}\nprintf(\"%d\", s);",ch:["90","150","100","70"],a:0,exp:"手順：i は 0, 2, 4 と 2 ずつ増える。\n　i=0：s = 0 + a[0] = 10\n　i=2：s = 10 + a[2] = 10 + 30 = 40\n　i=4：s = 40 + a[4] = 40 + 50 = 90\nよって出力は 90。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"n = 0\nwhile n < 3:\n n = n + 1\nprint(n)",ch:["3","2","4","0"],a:0,exp:"手順：条件 n < 3 の間ループする。\n　n=0 → 条件成立、n は 1 に\n　n=1 → 条件成立、n は 2 に\n　n=2 → 条件成立、n は 3 に\n　n=3 → 条件が成り立たず終了\nよって出力は 3。"},
+{d:"hy",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"a = 5\nb = 3\na, b = b, a\nprint(a + b)",ch:["8","2","10","15"],a:0,exp:"手順：a, b = b, a により a と b の値が入れ替わり、a = 3、b = 5 になる。\n合計は 3 + 5 = 8 で、入れ替えても合計は変わらない。\nよって出力は 8。"},
+{d:"hy",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int x = 10;\nint *p = &x;\n*p = *p + 5;\nprintf(\"%d\", x);",ch:["15","10","5","20"],a:0,exp:"手順1：p は x のアドレスを指すポインタ。\n手順2：*p は「p が指す先の値」つまり x そのものを表す。\n手順3：*p = *p + 5 は x = 10 + 5 と同じで、x が 15 になる。\nよって出力は 15。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"s = \"hello\"\nprint(s.upper())",ch:["HELLO","Hello","hello","HELLO "],a:0,exp:"upper() は文字列をすべて大文字に変換するメソッド。\n\"hello\" の各文字を大文字にすると \"HELLO\"。\nよって出力は HELLO。"},
+{d:"hy",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int i = 0;\nwhile (i < 10) {\n i += 3;\n}\nprintf(\"%d\", i);",ch:["12","9","10","11"],a:0,exp:"手順：i は 0 → 3 → 6 → 9 → 12 と増える。\n　i=9 の時点で条件 9 < 10 が成立するのでもう1回実行され、i は 12 になる。\n　次に条件 12 < 10 が成り立たず終了。\nよって出力は 12（10 ちょうどにはならない点に注意）。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"def add(a, b):\n return a + b\n\nprint(add(4, 6) * 2)",ch:["20","10","12","24"],a:0,exp:"手順1：add(4, 6) は 4 + 6 = 10 を返す。\n手順2：その結果に 2 を掛ける。10 × 2 = 20。\nよって出力は 20。"},
+{d:"hy",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"data = [5, 2, 8, 1]\ndata.sort()\nprint(data[0] + data[-1])",ch:["9","6","13","3"],a:0,exp:"手順1：sort() で小さい順に並び替えると [1, 2, 5, 8] になる。\n手順2：data[0] は先頭の 1、data[-1] は末尾の 8。\n手順3：1 + 8 = 9。\nよって出力は 9。"},
+{d:"ki",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int x = 3;\nif (x > 5) {\n printf(\"A\");\n} else if (x > 2) {\n printf(\"B\");\n} else {\n printf(\"C\");\n}",ch:["B","A","C","何も出力されない"],a:0,exp:"手順1：x > 5 は「3 > 5」で成り立たない。\n手順2：次の条件 x > 2 は「3 > 2」で成り立つ。\n手順3：よって \"B\" が出力される。"},
+{d:"hy",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"count = 0\nfor c in \"banana\":\n if c == \"a\":\n count += 1\nprint(count)",ch:["3","2","4","6"],a:0,exp:"手順：\"banana\" の文字は b, a, n, a, n, a の 6 文字。\nこのうち \"a\" は 3 回現れるので、count は 3 になる。\nよって出力は 3。"},
+{d:"hy",q:"次の C プログラムを実行したとき、出力される値はいくつか。",code:"int f(int n) {\n if (n == 0) return 0;\n return n + f(n - 1);\n}\nprintf(\"%d\", f(4));",ch:["10","24","4","6"],a:0,exp:"手順：再帰を展開する。\n　f(4) = 4 + f(3)\n　f(3) = 3 + f(2)\n　f(2) = 2 + f(1)\n　f(1) = 1 + f(0)\n　f(0) = 0\n合計 = 4 + 3 + 2 + 1 + 0 = 10。\nよって出力は 10。"},
+{d:"ki",q:"次の Python プログラムを実行したとき、出力される値はいくつか。",code:"x = \"3\" + \"4\"\nprint(x)",ch:["34","7","エラーになる","12"],a:0,exp:"手順：\"3\" と \"4\" は数値ではなく文字列。\n文字列同士の + は「連結」になり、\"3\" + \"4\" = \"34\"。\n数値として足したい場合は int(\"3\") + int(\"4\") のように変換が必要。\nよって出力は 34。"}
+];
+FIXED["code-fill"]=[
+{d:"ki",q:"標準入力から整数 n を読み取り、その2倍を出力する Python プログラムの空欄に入る断片はどれか。",code:"n = int(input())\nprint()",ch:["n * 2","n + n * 0","n / 2","n - 2"],a:0,exp:"2倍にするには n × 2 を計算する。n * 2 が正しい。\n　n / 2 は半分、n - 2 は 2 を引いた値で、どちらも2倍にはならない。\nよって空欄には n * 2 が入る。"},
+{d:"ki",q:"配列 a の全要素の合計を計算する C プログラムの空欄に入る断片はどれか。",code:"int a[5] = {1, 2, 3, 4, 5};\nint s = 0;\nfor (int i = 0; i < 5; i++) {\n \n}",ch:["s += a[i];","s = a[i];","s += i;","a[i] = s;"],a:0,exp:"手順：合計を求めるには、要素を1つずつ s に加えていく必要がある。\n　s += a[i]; は「s = s + a[i]」の意味で、i=0..4 で 1, 2, 3, 4, 5 が順に加わり s = 15 になる。\n　s = a[i]; では毎回上書きされ最後の 5 だけが残る。s += i; は要素ではなく番号を足してしまう。\nよって空欄には s += a[i]; が入る。"},
+{d:"ki",q:"変数 x が偶数かどうかを判定する Python プログラムの空欄に入る条件式はどれか。",code:"x = 10\nif:\n print(\"even\")",ch:["x % 2 == 0","x / 2 == 0","x % 2 == 1","x == 2"],a:0,exp:"偶数かどうかは「2で割った余りが 0 か」で判定する。\n　10 % 2 = 0 なので x % 2 == 0 が成り立ち、\"even\" が出力される。\n　x % 2 == 1 は奇数の判定、x / 2 == 0 は x が 0 のときだけ成り立つ条件で誤り。\nよって空欄には x % 2 == 0 が入る。"},
+{d:"ki",q:"1 から 100 までの整数を順に出力する C プログラムの空欄に入る断片はどれか。",code:"for (int i = 1;; i++) {\n printf(\"%d\\n\", i);\n}",ch:["i <= 100","i < 100","i = 100","i >= 100"],a:0,exp:"for 文の真ん中は「ループを続ける条件」。100 まで出力するには、i が 100 のときも条件が成り立つ必要がある。\n　i <= 100 なら i=100 でも実行され、i=101 で終了する。\n　i < 100 では 99 までしか出力されない。\nよって空欄には i <= 100 が入る。"},
+{d:"ki",q:"文字列 s の長さを出力する Python プログラムの空欄に入る断片はどれか。",code:"s = \"robot\"\nprint()",ch:["len(s)","s.length","length(s)","s[0]"],a:0,exp:"Python で文字列の長さは len() 関数で得る。len(\"robot\") = 5。\n　s.length は Python にはない書き方（Java 等の書き方）。s[0] は先頭の文字 'r' を取り出すもの。\nよって空欄には len(s) が入る。"},
+{d:"ki",q:"標準入力から読み取った2つの整数 a, b のうち大きい方を出力する Python プログラムの空欄に入る断片はどれか。",code:"a = int(input())\nb = int(input())\nprint()",ch:["max(a, b)","min(a, b)","a + b","abs(a - b)"],a:0,exp:"2つのうち大きい方を返す関数は max。max(a, b) が正しい。\n　min は小さい方、a + b は合計、abs(a - b) は差の絶対値で、いずれも「大きい方」ではない。\nよって空欄には max(a, b) が入る。"},
+{d:"hy",q:"配列の中から最大値を求める Python プログラムの空欄に入る断片はどれか。",code:"a = [4, 9, 2, 7]\nm = a[0]\nfor x in a:\n if:\n m = x\nprint(m)",ch:["x > m","x < m","x == m","m > x"],a:0,exp:"手順：m は「これまで見た最大値」を保持する変数。今見ている x が m より大きければ更新する。\n　初期値 m = 4。x=9 のとき 9 > 4 が成り立ち m = 9 に更新される。以後は更新されず、最後に 9 が出力される。\n　x < m では最小値を求める処理になってしまう。\nよって空欄には x > m が入る。"},
+{d:"hy",q:"文字列を逆順に出力する Python プログラムの空欄に入る断片はどれか。",code:"s = \"abcde\"\nprint()",ch:["s[::-1]","s[::1]","s[-1]","reverse(s)"],a:0,exp:"スライス s[::-1] は「末尾から先頭へ1つずつ」取り出す指定で、\"edcba\" になる。\n　s[::1] はそのまま \"abcde\"、s[-1] は末尾の1文字 \"e\"、reverse(s) という関数は Python にはない。\nよって空欄には s[::-1] が入る。"},
+{d:"ki",q:"変数 count を 1 増やす C プログラムの空欄に入る断片はどれか（count の現在値は 5 とする）。",code:"int count = 5;\n\nprintf(\"%d\", count); /* 6 と出力したい */",ch:["count++;","count = 1;","count + 1;","count == 6;"],a:0,exp:"count++ は「count = count + 1」と同じで、count が 6 になる。\n　count + 1; は計算するだけで代入しないので count は 5 のまま。count == 6; は比較するだけで値は変わらない。count = 1; は 1 になってしまう。\nよって空欄には count++; が入る。"},
+{d:"hy",q:"リスト a の要素を小さい順に並び替える Python プログラムの空欄に入る断片はどれか。",code:"a = [3, 1, 2]\n\nprint(a) # [1, 2, 3] と出力したい",ch:["a.sort()","sort(a)","a = a.sort","a.reverse()"],a:0,exp:"リストを小さい順（昇順）に並び替えるメソッドは sort()。a.sort() で a 自体が [1, 2, 3] になる。\n　sort(a) という関数は Python にはない（sorted(a) ならある）。a.reverse() は順序を逆にするだけで [2, 1, 3] になってしまう。\nよって空欄には a.sort() が入る。"},
+{d:"hy",q:"入力された文字列に文字 'a' が何個含まれるかを数える Python プログラムの空欄に入る断片はどれか。",code:"s = input()\nprint()",ch:["s.count(\"a\")","s.len(\"a\")","count(s, \"a\")","s.find(\"a\")"],a:0,exp:"文字列の中に特定の文字（部分文字列）が何回現れるかは count メソッドで数える。\n　find は「最初に現れる位置」を返すもので、個数ではない。len 系は全体の長さを返す。\nよって空欄には s.count(\"a\") が入る。"},
+{d:"ki",q:"変数 price（円）と個数 num から合計金額を計算して出力する C プログラムの空欄に入る断片はどれか。",code:"int price = 120;\nint num = 3;\nprintf(\"%d\",);",ch:["price * num","price + num","price - num","price / num"],a:0,exp:"合計金額 = 単価 × 個数。120 × 3 = 360 円。\n　price + num = 123、price - num = 117、price / num = 40 で、いずれも合計金額ではない。\nよって空欄には price * num が入る。"},
+{d:"hy",q:"二分探索で中央の要素の位置を求める C プログラムの空欄に入る断片はどれか。lo は範囲の先頭位置、hi は末尾位置を表す。",code:"int lo = 0, hi = 9;\nint mid =;",ch:["(lo + hi) / 2","(lo + hi) * 2","hi - lo","lo + hi"],a:0,exp:"中央の位置は先頭と末尾の平均。(0 + 9) / 2 = 4（整数の割り算なので小数部分は切り捨て）となり、10要素の中央付近の位置 4 が得られる。\n　lo + hi = 9 は末尾そのもの、hi - lo = 9 は範囲の幅で、中央ではない。\nよって空欄には (lo + hi) / 2 が入る。"},
+{d:"hy",q:"配列 a の中から値 target が最初に現れる位置を線形探索する Python プログラムの空欄に入る断片はどれか。",code:"a = [7, 3, 9, 3]\ntarget = 9\nfor i in range(len(a)):\n if:\n print(i)\n break",ch:["a[i] == target","a[i] = target","i == target","a == target"],a:0,exp:"手順：位置 i の要素 a[i] と target を比べ、等しければその位置を出力して終了する。\n　i=0：a[0]=7 ≠ 9、i=1：a[1]=3 ≠ 9、i=2：a[2]=9 = 9 なので 2 が出力される。\n　a[i] = target は代入（= が1つ）で条件式にはならない。i == target は番号と値を比べてしまう誤り。\nよって空欄には a[i] == target が入る。"},
+{d:"ki",q:"標準入力から文字列を受け取り、そのまま出力する C プログラムの空欄に入る断片はどれか。",code:"char s[100];\nscanf(\"%s\",);\nprintf(\"%s\", s);",ch:["s","&s[100]","*s","s[0]"],a:0,exp:"文字列（char の配列）を scanf で読み取るときは、配列名 s をそのまま渡す。配列名は先頭要素のアドレスとして扱われるため & は付けない。\n　&s[100] は配列の範囲外の位置を指してしまう。\nよって空欄には s が入る。"}
+];
+
+FIXED["data-structure"]=[
+{d:"ki",q:"データを「最後に入れたものから先に取り出す」方式で管理するデータ構造はどれか。",ch:["スタック","キュー","リスト","木"],a:0,exp:"スタックは LIFO（Last In, First Out：後入れ先出し）の構造。本を積み上げるイメージで、積んだ順と逆の順に取り出す。\n対してキューは FIFO（先入れ先出し）で、行列のように先に入れたものから取り出す。"},
+{d:"ki",q:"データを「先に入れたものから先に取り出す」方式で管理するデータ構造はどれか。",ch:["キュー","スタック","ヒープ","グラフ"],a:0,exp:"キューは FIFO（First In, First Out：先入れ先出し）の構造。レジの行列と同じで、先に並んだ人から処理される。印刷待ちのジョブ管理などに使われる。"},
+{d:"ki",q:"配列の特徴として正しいものはどれか。",ch:["要素がメモリ上に連続して配置され、番号（インデックス）で直接アクセスできる","要素の挿入・削除が常に高速である","要素数を実行中に自由に変えられるのが前提である","要素同士がポインタでつながれている"],a:0,exp:"配列は要素が連続した領域に並ぶため、開始アドレス＋番号×要素サイズで任意の要素に直接アクセスできる（ランダムアクセスが高速）。\n一方、途中への挿入・削除では後ろの要素をずらす必要があり、時間がかかる。要素同士をポインタでつなぐのはリスト構造。"},
+{d:"hy",q:"連結リスト（リンクリスト）の特徴として正しいものはどれか。",ch:["各要素が次の要素へのポインタを持ち、挿入・削除はつなぎ替えで済む","番号で任意の要素に直接アクセスできる","要素はメモリ上に連続して配置される","要素数が固定である"],a:0,exp:"連結リストは各要素（ノード）がデータと「次のノードへのポインタ」を持つ。\n挿入・削除はポインタのつなぎ替えだけで済むため、配列のように要素をずらす必要がない。\nただし、先頭から順にたどらないと目的の要素に届かないので、ランダムアクセスは苦手。"},
+{d:"ki",q:"二分木で、子を持たないノード（末端のノード）を何と呼ぶか。",ch:["葉（リーフ）","根（ルート）","枝（ブランチ）","幹（トランク）"],a:0,exp:"二分木の用語：最上位のノードが「根（ルート）」、子を持たない末端のノードが「葉（リーフ）」、ノード同士をつなぐ線が「枝（エッジ）」。"},
+{d:"hy",q:"最大で n 個の要素を持つ二分ヒープに要素を1つ追加する操作の計算量はどれか。",ch:["O(log n)","O(1)","O(n)","O(n log n)"],a:0,exp:"手順：ヒープは完全二分木で、高さは約 log2(n)。\n追加は末尾に要素を置き、親より大きければ（最大ヒープの場合）交換しながら上に上げる。交換回数は高さ以下なので、計算量は O(log n)。"},
+{d:"ki",q:"関数が自分自身を呼び出す処理の戻り先を管理するために使われるデータ構造はどれか。",ch:["スタック（コールスタック）","キュー","ハッシュ表","グラフ"],a:0,exp:"関数を呼び出すたびに、戻り先の情報や引数がスタックに積まれ、関数が終わると一番上のものが取り出されて戻る。\n呼び出しが入れ子になるほど後から呼び出したものが先に終わる（LIFO）ため、スタックが適している。"},
+{d:"hy",q:"ハッシュ表（ハッシュテーブル）の特徴として正しいものはどれか。",ch:["キーをハッシュ関数で変換した値を格納位置の手がかりにし、平均的には高速に検索できる","要素は常にキー順に整列して格納される","衝突（コリジョン）は原理的に起こらない","検索には必ず全要素を順に調べる"],a:0,exp:"ハッシュ表は、キーにハッシュ関数を適用して格納位置を決める。異なるキーが同じ位置になる「衝突」が起こりうるが、対策すれば平均的にはほぼ一定時間で検索できる。\n整列はされないため、順序が必要な処理には向かない。"},
+{d:"ki",q:"グラフを構成する基本要素の組み合わせはどれか。",ch:["頂点（ノード）と辺（エッジ）","根と葉","行と列","キーと値"],a:0,exp:"グラフは頂点（ノード）の集まりと、頂点同士を結ぶ辺（エッジ）で構成されるデータ構造。路線図（駅＝頂点、路線＝辺）などが例。\n根と葉は木、行と列は表（行列）、キーと値はハッシュ表や連想配列の用語。"},
+{d:"hy",q:"深さ優先探索（DFS）で、次に調べる頂点の管理に使われる基本的なデータ構造はどれか。",ch:["スタック","キュー","ヒープ","ハッシュ表"],a:0,exp:"DFS は「行ける所まで進み、行き止まりで戻る」探索。分岐点に戻る動作は LIFO と相性がよく、スタック（または再帰）で管理する。\n対して幅優先探索（BFS）はキューを使う。"},
+{d:"hy",q:"幅優先探索（BFS）で、次に調べる頂点の管理に使われる基本的なデータ構造はどれか。",ch:["キュー","スタック","リスト","木"],a:0,exp:"BFS は「近い頂点から順に」調べる探索。発見した順に処理する必要がある（FIFO）ため、キューで管理する。\n対して深さ優先探索（DFS）はスタックを使う。"},
+{d:"ki",q:"後入れ先出し（LIFO）の構造を持つものはどれか。",ch:["本の山（上に積んだ本から取る）","レジの行列","印刷待ちの順番","エスカレーターの列"],a:0,exp:"本の山は、最後に積んだ本が一番上にあり、そこから取るしかない。これが LIFO。\n行列や印刷待ちは先に来たものから処理される FIFO（キュー）の例。"},
+{d:"hy",q:"n 個の要素がある配列の末尾に要素を1つ追加する操作の計算量はどれか（容量に空きがある場合）。",ch:["O(1)","O(log n)","O(n)","O(n^2)"],a:0,exp:"末尾への追加は、空いている位置に置くだけで他の要素を動かす必要がないため、要素数によらず一定時間で終わる。よって O(1)。\n対照的に、先頭への挿入は全要素を後ろへずらすため O(n) かかる。"},
+{d:"ki",q:"木構造で、最上位にあるノードを何と呼ぶか。",ch:["根（ルート）","葉（リーフ）","子（チャイルド）","親（ペアレント）"],a:0,exp:"木構造の用語：最上位のノードが根（ルート）、末端が葉（リーフ）。あるノードの直下のノードが子、直上が親。ファイルシステムのフォルダ階層が身近な例。"},
+{d:"hy",q:"要素数 n の連結リストで、先頭に要素を挿入する操作の計算量はどれか。",ch:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,exp:"先頭への挿入は、新しいノードを作り、そのポインタを現在の先頭に向け、先頭の参照を新しいノードに変えるだけ。要素数 n によらない定数回の操作で済むので O(1)。\n配列で先頭に挿入すると全要素をずらすため O(n) になるのと対照的。"}
+];
+FIXED["algorithm"]=[
+{d:"ki",q:"要素数 n のデータを線形探索で探すとき、最悪の場合の比較回数はどれか。",ch:["n 回","log2(n) 回","n/2 回","2 回"],a:0,exp:"線形探索は先頭から1つずつ比べる方法。探すデータが末尾にある場合、または存在しない場合、n 個すべてと比較する。\nよって最悪の比較回数は n 回。"},
+{d:"ki",q:"整列済みの要素数 1000 のデータを二分探索で探すとき、最大の比較回数は約何回か。",ch:["約 10 回","約 100 回","約 500 回","約 1000 回"],a:0,exp:"手順：二分探索では比較のたびに候補が半分になる。\n　1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1\n半分にする回数は、2^10 = 1024 なので約 10 回。\nよって最大の比較回数は約 10 回。"},
+{d:"hy",q:"要素数 n のデータに対する二分探索の計算量はどれか。",ch:["O(log n)","O(n)","O(1)","O(n log n)"],a:0,exp:"二分探索は1回の比較で候補を半分にするため、n 個の候補が 1 個になるまでの回数は log2(n) 回。\nよって計算量は O(log n)。ただし、データが整列済みであることが前提。"},
+{d:"ki",q:"バブルソートの動作として正しいものはどれか。",ch:["隣り合う要素を比べて、順序が逆なら交換する、を繰り返す","全体から最小値を探して先頭に置く、を繰り返す","基準値より小さいものと大きいものに分ける、を繰り返す","要素を1つずつ取り出し、正しい位置に挿入する"],a:0,exp:"バブルソートは隣同士の比較・交換を繰り返し、大きな値が泡のように末尾へ浮き上がる整列方法。\n他の選択肢はそれぞれ、選択ソート、クイックソート、挿入ソートの説明。"},
+{d:"hy",q:"要素数 n のデータをバブルソートで整列するときの計算量はどれか。",ch:["O(n^2)","O(n log n)","O(n)","O(log n)"],a:0,exp:"手順：バブルソートは「全体を1回なめる」処理を最大で n 回繰り返す。1回のなめでは約 n 回の比較を行う。\n合計の比較回数は約 n × n = n^2 回になるため、計算量は O(n^2)。"},
+{d:"ki",q:"フローチャートで「条件分岐」を表す記号はどれか。",ch:["ひし形","長方形","楕円（端子）","平行四辺形"],a:0,exp:"フローチャートの基本記号：ひし形＝判断（条件分岐）、長方形＝処理、楕円＝開始・終了（端子）、平行四辺形＝入出力。"},
+{d:"hy",q:"次のフローチャートの動作として正しいものはどれか。\n［開始］→ x ← 0 →〈 x < 5 か？ 〉―はい→ x ← x + 2 →（条件に戻る）／―いいえ→［終了］",ch:["x は 0, 2, 4, 6 と変化し、6 で終了する","x は 0, 2, 4 と変化し、4 で終了する","無限ループになる","x は 5 で終了する"],a:0,exp:"手順：条件を満たす間、x に 2 を加える。\n　x=0：0 < 5 成立 → x=2\n　x=2：2 < 5 成立 → x=4\n　x=4：4 < 5 成立 → x=6\n　x=6：6 < 5 は不成立 → 終了\nよって x は 6 で終了する。"},
+{d:"ki",q:"アルゴリズムの計算量を表す O 記法（オーダー記法）で、最も速い（小さい）ものはどれか。",ch:["O(1)","O(n)","O(n^2)","O(2^n)"],a:0,exp:"O(1) は要素数 n によらず処理時間が一定で、最も小さい。\nn が増えたときの増え方は O(1) ＜ O(log n) ＜ O(n) ＜ O(n log n) ＜ O(n^2) ＜ O(2^n) の順になる。"},
+{d:"hy",q:"クイックソートの平均計算量はどれか。",ch:["O(n log n)","O(n^2)","O(n)","O(log n)"],a:0,exp:"クイックソートは基準値（ピボット）でデータを2つに分ける処理を再帰的に繰り返す。平均的には分割が log2(n) 段、各段で合計 n 回程度の比較を行うため O(n log n)。\nただし、基準値の選び方が偏ると最悪 O(n^2) になる。"},
+{d:"ki",q:"1 から 100 までの合計を求めるアルゴリズムで、ループを使う場合の繰り返し回数はどれか。",ch:["100 回","99 回","50 回","101 回"],a:0,exp:"1, 2, 3, …, 100 の 100 個の数を1つずつ加えるので、ループは 100 回繰り返される。"},
+{d:"hy",q:"ハッシュ探索（ハッシュ法による検索）の平均計算量はどれか。",ch:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,exp:"ハッシュ探索は、キーをハッシュ関数で変換して格納位置を直接求めるため、衝突が少なければ要素数によらずほぼ一定時間で見つかる。よって平均計算量は O(1)。\n二分探索の O(log n) より高速だが、整列状態は保持されない。"},
+{d:"ki",q:"「整列済みであること」が前提になる探索アルゴリズムはどれか。",ch:["二分探索","線形探索","ハッシュ探索","深さ優先探索"],a:0,exp:"二分探索は「中央の値と比べて、探す値が前半か後半か」を判断するため、データが整列済みでないと正しく動かない。\n線形探索とハッシュ探索は整列を必要としない。"},
+{d:"hy",q:"要素数 8 の整列済みデータを二分探索で探すとき、最大の比較回数は何回か。",ch:["3 回","4 回","7 回","8 回"],a:0,exp:"手順：比較のたびに候補は半分になる。\n　8 → 4 → 2 → 1\n半分にする回数は 3 回（2^3 = 8）。\nよって最大の比較回数は 3 回。"},
+{d:"ki",q:"選択ソートの動作として正しいものはどれか。",ch:["未整列の部分から最小値（または最大値）を探し、先頭と交換する、を繰り返す","隣り合う要素を比べて交換する、を繰り返す","基準値で大小に分ける、を繰り返す","2つの整列済み列を統合する、を繰り返す"],a:0,exp:"選択ソートは、まだ整列していない範囲から最小値を探して、その範囲の先頭の要素と交換する、を繰り返す方法。\n他の選択肢はバブルソート、クイックソート、マージソートの説明。"},
+{d:"hy",q:"マージソートの計算量はどれか。",ch:["O(n log n)","O(n^2)","O(n)","O(2^n)"],a:0,exp:"マージソートはデータを半分に分け続けて（log2(n) 段）、各段で合計 n 個の要素を統合する。\nn × log2(n) の作業量になるため、計算量は O(n log n)。データの並びによらず安定してこの計算量になるのが特徴。"}
+];
+
+FIXED["database"]=[
+{d:"ki",q:"関係データベースで、表の行を一意に識別するための列（または列の組）を何と呼ぶか。",ch:["主キー","外部キー","インデックス","ビュー"],a:0,exp:"主キー（プライマリキー）は、行を一意に特定するための列。重複した値や NULL は許されない。\n外部キーは他の表の主キーを参照する列、インデックスは検索を高速化する仕組み、ビューは仮想的な表。"},
+{d:"ki",q:"SQL で表からデータを取り出すための文はどれか。",ch:["SELECT","INSERT","UPDATE","DELETE"],a:0,exp:"役割の対応：SELECT＝取り出す（検索）、INSERT＝行を追加、UPDATE＝既存の行を変更、DELETE＝行を削除。"},
+{d:"ki",q:"SQL「SELECT 名前 FROM 社員 WHERE 年齢 >= 30」の意味として正しいものはどれか。",ch:["社員表から、年齢が30以上の行の「名前」列を取り出す","社員表の全員の名前を取り出す","年齢が30未満の行を削除する","社員表に年齢30の行を追加する"],a:0,exp:"手順：FROM で対象の表（社員）を指定し、WHERE で行の条件（年齢 >= 30）で絞り込み、SELECT の後ろに書かれた列（名前）だけを取り出す。\n削除や追加は行わない（それらは DELETE / INSERT の役割）。"},
+{d:"hy",q:"SQL で検索結果を「給与」の降順（大きい順）に並べる句はどれか。",ch:["ORDER BY 給与 DESC","ORDER BY 給与 ASC","GROUP BY 給与","SORT BY 給与 DESC"],a:0,exp:"並べ替えは ORDER BY 句。DESC が降順（大きい順）、ASC が昇順（小さい順）で、ASC は省略できる。\nSORT BY という句は SQL にはない。GROUP BY は集計のために行をグループ化する句。"},
+{d:"ki",q:"別の表の主キーを参照して、表同士の関連を表す列を何と呼ぶか。",ch:["外部キー","主キー","候補キー","スーパーキー"],a:0,exp:"外部キー（フォーリンキー）は、他の表の主キーの値を格納し、表同士を関連付ける列。例えば「注文」表の「顧客ID」が「顧客」表の主キーを参照する。\nこれにより、存在しない顧客への注文のような不整合を防げる（参照整合性）。"},
+{d:"hy",q:"正規化の目的として正しいものはどれか。",ch:["データの重複（冗長性）を減らし、更新時の不整合を防ぐ","検索速度を必ず向上させる","表の数を必ず減らす","パスワードを暗号化する"],a:0,exp:"正規化は、1つの表に複数の主題が混ざった状態を分け、同じデータが何か所にも重複して現れないようにする設計手法。\n重複があると、片方だけ更新して食い違う「更新異常」が起こる。正規化はこれを防ぐのが目的で、表の数はむしろ増えることが多い。"},
+{d:"ki",q:"トランザクションの ACID 特性のうち、「処理がすべて実行されるか、まったく実行されないかのどちらかになる」性質はどれか。",ch:["原子性（Atomicity）","一貫性（Consistency）","独立性（Isolation）","永続性（Durability）"],a:0,exp:"原子性（Atomicity）は「全部か、無か」の性質。送金処理で「引き落としだけ済んで入金が失敗」のような中途半端な状態にならないことを保証する。\n他の3つは、一貫性＝整合性が保たれる、独立性＝他の処理と干渉しない、永続性＝完了した結果が失われない、という性質。"},
+{d:"hy",q:"SQL「SELECT 部門, COUNT(*) FROM 社員 GROUP BY 部門」の結果として正しいものはどれか。",ch:["部門ごとに社員の人数を数えた表","全部門の社員の合計人数だけ","部門の一覧を重複込みで表示した表","給与の平均を部門ごとに計算した表"],a:0,exp:"手順：GROUP BY 部門 で行を部門ごとにグループ化し、各グループに対して COUNT(*)（行数のカウント）を計算する。\nよって結果は「部門名とその部門の人数」の表になる。平均を求めるなら AVG() を使う。"},
+{d:"ki",q:"2つの表を共通の列の値で結び付けて、組み合わせた結果を得る操作はどれか。",ch:["結合（JOIN）","正規化","射影","選択"],a:0,exp:"結合（JOIN）は、共通の列（例：顧客ID）を手がかりに複数の表を結び付ける操作。\n射影は「列を選ぶ」、選択は「行を選ぶ」操作で、正規化は表の設計手法。"},
+{d:"hy",q:"インデックス（索引）を列に設定する主な効果はどれか。",ch:["その列を使った検索が高速になる","データが暗号化される","表の行数が減る","主キーが自動的に決まる"],a:0,exp:"インデックスは本の索引と同じで、目的の行を全件走査せずに見つけられるようにする仕組み。検索は高速になる。\n代わりに、行の追加・更新のたびにインデックスも更新するため、書き込みは少し遅くなる。"},
+{d:"ki",q:"SQL で行を追加する文はどれか。",ch:["INSERT","SELECT","CREATE","ALTER"],a:0,exp:"行の追加は INSERT 文。SELECT は検索、CREATE は表などの作成、ALTER は表の構造変更に使う。"},
+{d:"hy",q:"第1正規形の条件として正しいものはどれか。",ch:["1つの列に複数の値が入っていない（繰り返し項目がない）こと","主キーが1列だけであること","外部キーが存在しないこと","すべての列が数値であること"],a:0,exp:"第1正規形では、1つのセルに複数の値を詰め込んだり（例：「電話番号」列に2件分）、同じ意味の列を繰り返したりしないことが求められる。\n値を原子的に（それ以上分けられない形に）することがポイント。"},
+{d:"ki",q:"関係データベースで、表の「列」に相当する用語はどれか。",ch:["属性（アトリビュート）","タプル","ドメイン","関係（リレーション）"],a:0,exp:"用語の対応：表＝関係（リレーション）、行＝タプル（組）、列＝属性（アトリビュート）、列が取りうる値の範囲＝ドメイン（定義域）。"},
+{d:"hy",q:"SQL「UPDATE 社員 SET 給与 = 給与 * 1.1 WHERE 部門 = '開発'」の意味として正しいものはどれか。",ch:["開発部門の社員の給与を1.1倍に変更する","全部員の給与を1.1倍にする","開発部門の社員を削除する","給与が1.1倍の社員を検索する"],a:0,exp:"手順：UPDATE は行の変更、SET は変更内容（給与を現在の1.1倍に）、WHERE は対象の条件（部門が開発）。\nWHERE を付け忘れると全部員が対象になってしまう点が実務でも重要な注意点。"},
+{d:"ki",q:"データベース管理システム（DBMS）の役割として正しいものはどれか。",ch:["データの格納・検索・更新を管理し、同時アクセスや障害からデータを守る","画面のデザインを作成する","ネットワークの配線を管理する","プログラムを自動生成する"],a:0,exp:"DBMS はデータの一元管理、検索・更新の提供、同時実行制御（排他制御）、障害時の復旧（バックアップとログによる回復）などを担うソフトウェア。"}
+];
+FIXED["security"]=[
+{d:"ki",q:"公開鍵暗号方式の特徴として正しいものはどれか。",ch:["暗号化と復号に異なる鍵（公開鍵と秘密鍵）を使う","暗号化と復号に同じ鍵を使う","鍵を相手に直接渡す必要がある","処理速度が共通鍵暗号より速い"],a:0,exp:"公開鍵暗号は、公開してよい「公開鍵」で暗号化し、自分だけが持つ「秘密鍵」で復号する方式。鍵を秘密に送る必要がないのが利点。\n同じ鍵を使うのは共通鍵暗号。公開鍵暗号は処理が重いため、実際の通信では共通鍵を公開鍵暗号で安全に渡し、本文は共通鍵で暗号化する併用が一般的。"},
+{d:"ki",q:"共通鍵暗号方式の特徴として正しいものはどれか。",ch:["暗号化と復号に同じ鍵を使い、処理が高速である","鍵を公開しても安全である","署名に必ず使われる","受信者ごとに異なる鍵で復号する"],a:0,exp:"共通鍵暗号は暗号化と復号が同じ鍵で、処理が高速。課題は「その鍵を相手にどう安全に渡すか（鍵配送問題）」。\n代表例は AES。公開鍵暗号の代表例は RSA。"},
+{d:"ki",q:"デジタル署名で確認できることはどれか。",ch:["送信者が本人であることと、内容が改ざんされていないこと","内容が他人に読まれないこと","送信速度が速くなること","受信者が実在すること"],a:0,exp:"デジタル署名は、送信者の秘密鍵で署名し、公開鍵で検証する仕組み。検証が成功すれば「その秘密鍵の持ち主が作った」ことと「途中で改ざんされていない」ことが確認できる。\n内容を隠す（秘匿）のは暗号化の役割で、署名だけでは内容は読めてしまう。"},
+{d:"hy",q:"ハッシュ関数（メッセージダイジェスト）の性質として正しいものはどれか。",ch:["入力から固定長の値を出力し、出力から入力を復元することは困難である","出力から入力を復元できる","出力の長さは入力の長さに比例する","暗号化と復号の両方に使える鍵である"],a:0,exp:"ハッシュ関数は任意の長さの入力から固定長のハッシュ値を計算する一方向の関数。出力から入力を推定するのは困難で、入力が少しでも変わるとハッシュ値は大きく変わる。\nパスワードの保存や改ざん検知に使われる。代表例は SHA-256。"},
+{d:"ki",q:"パスワードの保存方法として適切なものはどれか。",ch:["パスワードそのものではなく、ハッシュ化した値を保存する","パスワードを平文のまま保存する","パスワードを画面に表示して確認できるようにする","全員で共通のパスワードを使う"],a:0,exp:"平文で保存すると、情報が漏れたときにパスワードがそのまま流出する。\nハッシュ化して保存すれば、ログイン時は入力値をハッシュ化して照合でき、元のパスワードを保持せずに済む（実際にはソルトを加えるなどの追加対策も行う）。"},
+{d:"ki",q:"フィッシングの説明として正しいものはどれか。",ch:["本物そっくりの偽サイトやメールで、IDやパスワードを入力させて盗む手口","コンピュータウイルスの一種で、ファイルを暗号化する手口","無線LANの電波を傍受する手口","サーバに大量のアクセスを送って停止させる手口"],a:0,exp:"フィッシングは、金融機関などを装った偽メール・偽サイトに誘導し、認証情報を入力させる詐欺の手口。対策は、メール内のリンクではなく公式サイトからアクセスする、URLを確認するなど。\nファイルを暗号化するのはランサムウェア、サーバを停止させるのは DoS 攻撃の説明。"},
+{d:"hy",q:"二要素認証（多要素認証）の例として正しいものはどれか。",ch:["パスワード（知識）とスマートフォンへの確認コード（所持）を組み合わせる","パスワードを2回入力する","パスワードとパスワードのヒントを使う","長いパスワードと短いパスワードを使う"],a:0,exp:"多要素認証は「知識（パスワードなど）」「所持（スマホ、カードなど）」「生体（指紋など）」の異なる要素を組み合わせるもの。\nパスワードを2回入力しても要素は「知識」1つだけなので、二要素認証にはならない。"},
+{d:"ki",q:"TLS（HTTPS）の役割として正しいものはどれか。",ch:["通信内容を暗号化し、相手が本物のサーバであることを証明書で確認できるようにする","Webページの表示速度を上げる","ウイルスを自動で除去する","メールアドレスを発行する"],a:0,exp:"TLS は通信の暗号化と、サーバ証明書による相手の確認（認証）を行う仕組み。ブラウザの鍵マークは TLS で接続していることを示す。\nただし、暗号化されていても相手が悪意のあるサイトである可能性は別問題で、証明書の発行先確認が重要。"},
+{d:"hy",q:"SQLインジェクションの説明として正しいものはどれか。",ch:["入力欄に悪意のある SQL の断片を入れ、意図しないデータ操作や情報漏えいを引き起こす攻撃","SQL サーバに大量のデータを送る攻撃","パスワードを総当たりで試す攻撃","通信を盗聴する攻撃"],a:0,exp:"SQLインジェクションは、アプリケーションが入力値をそのまま SQL 文に組み立てる弱点を突く攻撃。対策の基本は、入力値を直接埋め込まず、プレースホルダ（バインド変数）を使うこと。\n総当たりはブルートフォース攻撃の説明。"},
+{d:"ki",q:"コンピュータウイルス対策として適切なものはどれか。",ch:["OSやソフトウェアを最新の状態に保ち、セキュリティソフトを導入する","怪しいメールは開かずに転送する","パスワードを付箋に書いて貼る","知らないUSBメモリを積極的に使う"],a:0,exp:"基本対策は、脆弱性を塞ぐためのアップデート、セキュリティソフトの導入、不審な添付ファイルやリンクを開かないこと、データのバックアップ。\n他の選択肢はいずれもリスクを高める行動。"},
+{d:"hy",q:"公開鍵基盤（PKI）で、公開鍵が本人のものであることを証明するものはどれか。",ch:["デジタル証明書（認証局が発行する）","パスワード","MAC アドレス","ハッシュ値"],a:0,exp:"公開鍵だけでは、それが本当に本人の鍵かどうか分からない。そこで信頼できる第三者機関（認証局：CA）が、本人確認をしたうえで「この公開鍵はこの人のもの」と証明するデジタル証明書を発行する。この仕組み全体が PKI。"},
+{d:"ki",q:"情報を「機密性・完全性・可用性」の3要素で守る考え方で、可用性（Availability）の意味はどれか。",ch:["必要なときに情報を使える状態が保たれること","情報が他人に漏れないこと","情報が改ざんされないこと","情報を暗号化すること"],a:0,exp:"情報セキュリティの3要素（CIA）：機密性＝許可された人だけがアクセスできる、完全性＝改ざんや欠落がない、可用性＝必要なときに使える。\n可用性を損なう例は、システム停止やランサムウェアで業務データが使えなくなるケース。"},
+{d:"hy",q:"ソルト（salt）をパスワードのハッシュ化に加える目的はどれか。",ch:["利用者ごとに異なる値を混ぜ、同じパスワードでもハッシュ値が変わるようにして、事前計算による解析を防ぐ","ハッシュ計算を高速化する","パスワードを短くする","パスワードを復号できるようにする"],a:0,exp:"ソルトは利用者ごとにランダムに付けられる値。パスワード＋ソルトをハッシュ化すると、同じパスワードでも人によってハッシュ値が異なる。\nこれにより、ハッシュ値とパスワードの対応表（レインボーテーブル）を用意する攻撃が通用しなくなる。"},
+{d:"ki",q:"マルウェアの一種で、身代金を要求するためにファイルを暗号化するものはどれか。",ch:["ランサムウェア","スパイウェア","キーロガー","ワーム"],a:0,exp:"ランサムウェアは、感染したコンピュータのファイルを暗号化し、復旧と引き換えに金銭（身代金）を要求するマルウェア。\nスパイウェアは情報を盗む、キーロガーはキー入力を記録する、ワームは単独で自己増殖するマルウェア。"},
+{d:"hy",q:"アクセス制御で「最小権限の原則」の意味はどれか。",ch:["業務に必要な最小限の権限だけを与えること","全員に管理者権限を与えること","権限を定期的にランダムに変えること","パスワードを最小の長さにすること"],a:0,exp:"最小権限の原則は、アカウントが侵害されたり誤操作したりした場合の被害を抑えるため、各利用者・プログラムには業務に必要な権限だけを与える考え方。"},
+{d:"hy",q:"クロスサイトスクリプティング（XSS）の説明として正しいものはどれか。",ch:["Webサイトに悪意のあるスクリプトを埋め込み、閲覧者のブラウザで実行させて情報を盗む攻撃","利用者の意図しないリクエストを送らせる攻撃","SQL 文を入力してデータベースを操作する攻撃","大量のアクセスでサーバを停止させる攻撃"],a:0,exp:"XSS は、掲示板など入力がそのまま表示される弱点を突き、スクリプトを仕込む攻撃。閲覧者のブラウザ上でスクリプトが動くため、Cookie（セッション情報）などを盗まれる。対策は、表示時のエスケープ処理と入力値の検証。\n2番目は CSRF、3番目は SQLインジェクション、4番目は DoS 攻撃の説明。"},
+{d:"hy",q:"クロスサイトリクエストフォージェリ（CSRF）の説明として正しいものはどれか。",ch:["ログイン済みの利用者に、意図しない操作のリクエストを外部サイト経由で送らせる攻撃","スクリプトを埋め込む攻撃","パスワードを総当たりで試す攻撃","通信経路で盗聴する攻撃"],a:0,exp:"CSRF は、利用者が正規サイトにログインした状態を悪用し、別のサイトのリンクや画像の読み込みをきっかけに、送金や設定変更などのリクエストを本人の権限で送らせる攻撃。対策は、推測できないトークン（ワンタイムトークン）をリクエストに含めることなど。"},
+{d:"hy",q:"WAF（Webアプリケーションファイアウォール）の役割として正しいものはどれか。",ch:["Webアプリケーションへのリクエスト内容を検査し、SQLインジェクションなどの攻撃を検知・遮断する","メールのウイルスを除去する","ハードディスクを暗号化する","ネットワークの物理的な配線を守る"],a:0,exp:"WAF は HTTP リクエストの中身（パラメータや URL）を検査し、アプリケーションの脆弱性を突く攻撃パターンを検知して遮断する仕組み。通常のファイアウォールが IPアドレスやポートを見るのに対し、WAF は通信の内容まで見る点が違い。"},
+{d:"ki",q:"SPF（Sender Policy Framework）の仕組みとして正しいものはどれか。",ch:["メールの送信元ドメインの DNS に、送信を許可するメールサーバを登録しておき、受信側が検証することで、なりすましを防ぐ","メール本文を暗号化する","迷惑メールを自動で学習して分類する","添付ファイルのウイルスを検査する"],a:0,exp:"SPF は、ドメインの管理者が「このドメインのメールはこのサーバから送る」と DNS に宣言し、受信サーバが実際の送信元と照合する仕組み。宣言と異なるサーバからのメールは、なりすましの疑いとして扱える。本文の暗号化は行わない。"},
+{d:"ki",q:"ゼロデイ攻撃の説明として正しいものはどれか。",ch:["脆弱性が公表されてから、修正プログラムが提供されるまでの間に行われる攻撃","深夜0時に行われる攻撃","パスワードを使わない攻撃","新品のコンピュータへの攻撃"],a:0,exp:"ゼロデイ攻撃は、脆弱性への対策（修正パッチ）が存在しない「0日目」の状態を突く攻撃。対策が確立するまで防ぐのが難しく、多層防御や不審な挙動の監視が重要になる。"},
+{d:"ki",q:"DDoS 攻撃の説明として正しいものはどれか。",ch:["多数のコンピュータから一斉に大量のアクセスを送り、サービスを利用できなくする攻撃","データを盗んで公開すると脅す攻撃","偽サイトでパスワードを盗む攻撃","ファイルを暗号化して身代金を要求する攻撃"],a:0,exp:"DDoS は、乗っ取った多数の端末（ボットネット）から標的に一斉にアクセスし、サーバや回線の処理能力を使い切らせる攻撃。単一の送信元からの DoS と違い、送信元が分散しているため遮断が難しい。\n3番目はフィッシング、4番目はランサムウェアの説明。"},
+{d:"hy",q:"中間者攻撃（マン・イン・ザ・ミドル攻撃）の説明として正しいものはどれか。",ch:["通信する二者の間に割り込み、双方になりすまして盗聴や改ざんを行う攻撃","サーバ室に物理的に侵入する攻撃","パスワードを辞書で試す攻撃","ウイルスをメールでばらまく攻撃"],a:0,exp:"中間者攻撃は、利用者とサーバの通信経路に入り込み、両者には相手と通信しているように見せかけながら、内容を盗聴したり書き換えたりする攻撃。対策は、TLS による暗号化と証明書の検証で、通信相手が本物か確認すること。"},
+{d:"hy",q:"IDS と IPS の違いとして正しいものはどれか。",ch:["IDS は不正アクセスを検知して管理者に通知し、IPS は検知に加えて通信の遮断まで自動で行う","IDS は暗号化し、IPS は復号する","IDS はメール用で、IPS は Web 用である","両者はまったく同じものである"],a:0,exp:"IDS（侵入検知システム）は監視と通知が役割。IPS（侵入防止システム）は検知した時点でその通信を遮断するなど、防止まで行う。検知の精度と、誤検知で正常な通信を止めるリスクのバランスが運用上の課題。"}
+];
+FIXED["encoding"]=[
+{d:"ki",q:"パリティチェック（偶数パリティ）の説明として正しいものはどれか。",ch:["データに検査用の1ビットを加え、1の個数が偶数になるようにする誤り検出方法","データを圧縮する方法","データを暗号化する方法","データを2倍に複製する方法"],a:0,exp:"パリティチェックは、ビット列にパリティビットを1つ追加し、「1」の個数の偶奇をそろえる。受信側で偶奇が崩れていれば、途中でビット誤りが起きたと検出できる。\nただし、誤りが起きたことは分かっても、どのビットが誤りかは特定できない（検出のみ、訂正はできない）。"},
+{d:"hy",q:"偶数パリティを使うとき、データ 1010001 に付けるパリティビット（1の個数を偶数にする）はどれか。",ch:["1","0","どちらでもよい","パリティは不要"],a:0,exp:"手順1：データ中の 1 の個数を数える。1010001 には 1 が 3 個ある（奇数）。\n手順2：偶数パリティでは、パリティビットを含めた全体で 1 の個数が偶数になるようにする。\n手順3：3 個（奇数）なので、パリティビットを 1 にすると合計 4 個（偶数）になる。\nよってパリティビットは 1。"},
+{d:"hy",q:"ハミング符号の特徴として正しいものはどれか。",ch:["複数の検査ビットにより、1ビットの誤りの検出だけでなく、誤り位置の特定と訂正ができる","誤りの検出はできるが訂正はできない","圧縮率を高めるための符号である","誤りを完全になくすことができる"],a:0,exp:"ハミング符号は、データの複数位置に検査ビットを配置する。各検査ビットが担当する範囲のパリティを調べることで、どの位置のビットが誤ったかを特定でき、1ビット誤りなら訂正できる。\n単一パリティチェックは「検出のみ」で、訂正まではできない点が違い。"},
+{d:"ki",q:"データ 4 ビットにハミング符号の検査ビットを付けるとき、必要な検査ビットの最小数はどれか。",ch:["3 ビット","1 ビット","2 ビット","4 ビット"],a:0,exp:"手順：検査ビットが r 個あるとき、表せる状態は 2^r 通り。これで「誤りなし」1通りと「データ＋検査ビットの各位置の誤り」を区別する必要がある。\n　データ 4 ビット＋検査ビット r 個＝合計 (4 + r) 位置の誤りと、誤りなしを区別するには 2^r >= 4 + r + 1 が必要。\n　r = 2：4 >= 7 となり不足。r = 3：8 >= 8 となり満たす。\nよって最小は 3 ビット（ハミング (7,4) 符号）。"},
+{d:"ki",q:"チェックサムの役割として正しいものはどれか。",ch:["データの合計値などを付加し、受信側で再計算して比べることで誤りを検出する","データを暗号化して内容を隠す","データを圧縮して小さくする","データの送信速度を上げる"],a:0,exp:"チェックサムは、データから計算した値（合計値など）を一緒に送り、受信側で同じ計算をして一致するか確認する誤り検出の仕組み。\n一致しなければ伝送中にデータが化けたと判断できる。"},
+{d:"hy",q:"パリティチェックでは検出できない誤りのパターンはどれか。",ch:["2ビットが同時に反転する誤り","1ビットが反転する誤り","パリティビット自体の反転","1ビットの消失"],a:0,exp:"手順：パリティは「1 の個数の偶奇」だけを見る。\n　1ビット反転すると偶奇が変わるので検出できる。\n　2ビット反転すると、1 の個数は ±2 または 0 変化し、偶奇が元に戻ってしまう。\nよって2ビット誤りは検出できない。これが単一パリティの限界。"},
+{d:"ki",q:"符号化における「冗長性」の意味として正しいものはどれか。",ch:["誤り検出・訂正などのために、元のデータに付け加えられる余分な情報","データの圧縮で取り除かれる無駄な部分だけを指す","誤ったデータそのもの","通信の遅延"],a:0,exp:"冗長性（冗長度）は、本来の情報に付け加わる余分な情報。パリティビットやハミング符号の検査ビットは冗長な情報で、これがあるおかげで誤りの検出・訂正ができる。\n圧縮は逆に、冗長性を取り除いてデータ量を減らす技術。"},
+{d:"hy",q:"ハミング (7,4) 符号の符号化率（情報ビット ÷ 全ビット）はどれか。",ch:["4/7","3/7","4/3","7/4"],a:0,exp:"手順：(7,4) は「全体 7 ビットのうち、情報（データ）が 4 ビット、検査ビットが 3 ビット」という意味。\n符号化率 = 情報ビット ÷ 全ビット = 4 ÷ 7。\nよって答えは 4/7。"},
+{d:"ki",q:"文字コードに関する説明として正しいものはどれか。",ch:["UTF-8 は ASCII と互換性があり、英数字は1バイトで表される","すべての文字は必ず2バイトで表される","Shift_JIS は世界標準の文字コードである","文字コードと誤り訂正符号は同じものである"],a:0,exp:"UTF-8 は可変長符号化で、ASCII の文字（英数字など）は1バイト、日本語は通常3バイトで表される。ASCII と互換性があるのが普及の理由の1つ。\nShift_JIS は主に日本語環境で使われてきた文字コード。誤り訂正符号とは別の概念。"},
+{d:"hy",q:"CRC（巡回冗長検査）の説明として正しいものはどれか。",ch:["データを生成多項式で割った余りを検査データとして付加し、誤りを検出する方式","データを一定時間ごとに送り直す方式","誤りを自動で訂正する方式","音声を符号化する方式"],a:0,exp:"CRC は、データを多項式とみなして生成多項式で割り、その余りを検査データ（FCS）として付加する誤り検出方式。受信側でも同じ割り算を行い、余りを確認する。\nバースト誤り（連続したビット誤り）の検出に強く、イーサネットなどで使われる。訂正は行わない（検出のみ）。"}
+];
+FIXED["os-knowledge"]=[
+{d:"ki",q:"仮想記憶（ページング方式）の説明として正しいものはどれか。",ch:["プログラムをページという単位に分け、必要なページだけを主記憶に置くことで、主記憶より大きなプログラムも実行できるようにする仕組み","主記憶の内容をすべて圧縮する仕組み","複数の CPU で主記憶を共有する仕組み","主記憶を高速化する回路のこと"],a:0,exp:"仮想記憶は、プログラムを固定長のページに分割し、実行に必要なページだけを補助記憶（ディスク）から主記憶へ読み込む。不要なページは追い出すため、物理的な主記憶容量より大きなプログラムを実行できる。アドレス変換にはページテーブルを使う。"},
+{d:"hy",q:"デマンドページングの説明として正しいものはどれか。",ch:["ページは、実際にアクセスされて主記憶にないことが分かった時点で初めて読み込まれる方式","起動時にプログラムの全ページを読み込む方式","ページを一定時間ごとにすべて入れ替える方式","ページを読み込む順番をあらかじめ固定する方式"],a:0,exp:"デマンドページングは「要求されてから読み込む」方式。アクセスしたページが主記憶にないとページフォルトが発生し、その時点でディスクから読み込む。使われないページを読み込まずに済むため効率がよいが、初回アクセスにはフォルト処理の時間がかかる。"},
+{d:"hy",q:"スラッシングの説明として正しいものはどれか。",ch:["主記憶が不足し、ページの入れ替えばかりが発生して、実際の処理がほとんど進まなくなる状態","ディスクの断片化が進んだ状態","CPU の使用率が 100% になること","プログラムが無限ループすること"],a:0,exp:"スラッシングは、実行中のプログラムに対して主記憶（ページ枠）が不足し、ページフォルトと置換が頻発する状態。CPU は処理ではなくページ入れ替えの待ちばかりになり、スループットが大きく低下する。対策は、同時実行するプログラム数を減らすか、主記憶を増やすこと。"},
+{d:"ki",q:"タスク（プロセス）の状態のうち、「実行可能状態（レディ状態）」の説明として正しいものはどれか。",ch:["CPU が割り当てられればすぐに実行できるが、他のタスクが実行中のため待っている状態","入出力の完了を待っている状態","現在 CPU で実行されている状態","実行がすべて終了した状態"],a:0,exp:"タスクの基本状態は3つ。実行状態＝CPU を使って実行中、実行可能状態＝実行の準備はできており CPU の空きを待っている、待ち状態＝入出力などの完了を待っている。OS のスケジューラは実行可能状態のタスクから次に実行するものを選ぶ。"},
+{d:"ki",q:"スプーリング（SPOOL）の説明として正しいものはどれか。",ch:["印刷データなどを一旦ディスクに蓄えてから順番に出力することで、低速な装置の処理を待たずに CPU の処理を進める仕組み","プログラムをメモリに読み込むこと","タスクの優先度を決めること","ディスクの内容を暗号化すること"],a:0,exp:"プリンタのような低速な装置へ直接出力すると、CPU が出力完了まで待たされる。スプーリングでは出力を一旦ディスク（スプール）に書き出し、プログラムはすぐ次の処理に移る。実際の印刷は専用の処理が順番に行うため、CPU と装置を並行して働かせられる。"},
+{d:"ki",q:"割込み（割り込み）の説明として正しいものはどれか。",ch:["入出力の完了など、ある出来事が起きたときに実行中の処理を一時中断し、対応する処理に切り替える仕組み","プログラムの実行を終了させること","タスクの優先度を上げること","メモリの内容を初期化すること"],a:0,exp:"割込みがあるため、CPU は入出力の完了を待ち続けずに他の処理を実行できる。装置が処理を終えると割込みが発生し、CPU は現在の処理を中断して割込み処理（ハンドラ）を実行し、その後もとの処理に戻る。タイマ割込みはタスク切替のきっかけにもなる。"},
+{d:"ki",q:"プリエンプティブなタスクスケジューリングの説明として正しいものはどれか。",ch:["実行中のタスクから、OS が強制的に CPU を取り上げて別のタスクに切り替えることができる方式","タスクが自分から CPU を手放すまで切り替えない方式","優先度の高いタスクだけを実行する方式","タスクを1つだけ実行する方式"],a:0,exp:"プリエンプティブ方式では、タイマ割込みなどを使って OS が一定時間ごとにタスクを切り替えるため、1つのタスクが CPU を占有し続けることがない。一般の OS はこの方式。対して、タスクが自発的に手放すまで切り替えない方式をノンプリエンプティブという。"},
+{d:"ki",q:"ラウンドロビン方式のスケジューリングの説明として正しいものはどれか。",ch:["実行可能なタスクに、順番に一定時間（タイムクォンタム）ずつ CPU を割り当てる方式","優先度が最も高いタスクを最後まで実行する方式","処理時間の短いタスクから実行する方式","到着した順に最後まで実行する方式"],a:0,exp:"ラウンドロビンは、実行可能タスクを輪のように順番に回し、各タスクに短い一定時間ずつ CPU を与える方式。すべてのタスクが少しずつ進むため、対話的な処理の応答性がよくなる。タイムクォンタムが長すぎると到着順方式に近づき、短すぎると切替の負担が増える。"},
+{d:"hy",q:"コンテキストスイッチの説明として正しいものはどれか。",ch:["タスク切替の際に、現在のタスクのレジスタなどの状態を保存し、次のタスクの状態を復元する処理","プログラムをディスクに保存すること","CPU のクロックを切り替えること","ネットワークの接続先を切り替えること"],a:0,exp:"タスクを途中で切り替えても後で続きを実行できるのは、プログラムカウンタやレジスタの内容（コンテキスト）を保存・復元するからである。この保存・復元がコンテキストスイッチで、タスク切替のたびに発生するオーバーヘッドになる。"},
+{d:"ki",q:"DMA（直接メモリアクセス）の説明として正しいものはどれか。",ch:["CPU を介さずに、周辺装置と主記憶の間で直接データを転送する仕組み","メモリの内容を圧縮する仕組み","CPU がメモリを検査する仕組み","仮想記憶のページを置換する仕組み"],a:0,exp:"通常の転送では CPU がデータを1つずつ運ぶため、その間 CPU は他の処理ができない。DMA では専用の制御装置（DMA コントローラ）が転送を担当し、CPU は転送の開始と完了（割込み）だけを知ればよいので、CPU を有効に使える。"},
+{d:"ki",q:"システムコールの役割として正しいものはどれか。",ch:["アプリケーションプログラムが、ファイルの読み書きなど OS の機能を利用するための窓口","プログラム同士が直接通信する仕組み","CPU が割込みを受け付ける回路","ユーザがコマンドを入力する画面"],a:0,exp:"アプリケーションは、特権が必要な処理（ファイルアクセス、メモリ割当て、入出力など）を自分では行えず、システムコールを呼んで OS に依頼する。これにより、安全性と装置の違いの吸収（抽象化）が実現される。"},
+{d:"hy",q:"セマフォの説明として正しいものはどれか。",ch:["共有資源を同時に利用できる数を数値で管理し、タスク間の排他制御や同期に使う仕組み","タスクの優先度を表す数値","メモリの空き容量を表す指標","割込みの発生回数を数える装置"],a:0,exp:"セマフォは、資源の残り数を表すカウンタと、それを増減する操作（P 操作＝獲得、V 操作＝解放）からなる同期機構。例えば同時利用が1つだけの資源なら、カウンタが 0 のときに獲得しようとしたタスクは待たされる。これにより競合状態を防ぐ。"}
+];
+FIXED["dev-tech"]=[
+{d:"ki",q:"UML のクラス図で、クラス間の線に付けられた「1..*」という表記の意味はどれか。",ch:["相手のクラスのインスタンスが 1 つ以上関連する（多重度）","処理を 1 回以上繰り返す","バージョンが 1 以上である","継承を 1 回行う"],a:0,exp:"クラス図の関連の端に書かれる数が「多重度」で、そのクラスのインスタンス1つに対して、相手のインスタンスがいくつ関連するかを示す。「1..*」は1つ以上、「0..1」は0か1、「*」は0以上を意味する。例えば「部門 — 社員」に部門側から見て 1..* とあれば、1つの部門に社員が1人以上所属することを表す。"},
+{d:"ki",q:"オブジェクト指向における「継承」の説明として正しいものはどれか。",ch:["既存のクラス（スーパークラス）の属性や操作を、新しいクラス（サブクラス）が引き継ぐ仕組み","データを外部から隠す仕組み","同じ名前の操作を複数定義すること","クラス同士を線でつなぐこと"],a:0,exp:"継承では、サブクラスはスーパークラスの属性・操作をそのまま受け継ぎ、必要な追加や変更だけを書けばよい。共通部分を1か所にまとめられるため、再利用性が高まる。データを隠すのはカプセル化の説明。"},
+{d:"ki",q:"オブジェクト指向における「多相性（ポリモーフィズム）」の説明として正しいものはどれか。",ch:["同じメッセージ（操作の要求）に対して、オブジェクトのクラスごとに異なる動作をすること","1つのクラスが多くの属性を持つこと","プログラムが複数の言語で書かれること","データが多重に保存されること"],a:0,exp:"多相性は、例えば「描画せよ」という同じメッセージを送っても、円オブジェクトは円を、四角オブジェクトは四角を描く、というように受け手ごとに動作が変わる性質。呼び出す側は相手の具体的なクラスを意識せずに済む。"},
+{d:"ki",q:"オブジェクト指向における「カプセル化」の説明として正しいものはどれか。",ch:["データとそれを操作する手続きを1つにまとめ、内部の詳細を外部から隠すこと","クラスを階層化すること","処理を繰り返すこと","データを圧縮すること"],a:0,exp:"カプセル化では、オブジェクトの内部データには直接触れさせず、用意された操作（メソッド）を通してだけアクセスさせる。内部の実装を変更しても、外部への影響を抑えられるのが利点。"},
+{d:"ki",q:"DFD（データフロー図）の構成要素として正しいものはどれか。",ch:["データフロー、プロセス（処理）、データストア、外部実体（データの発生源・行先）","クラス、属性、操作、継承","状態、イベント、遷移、ガード条件","主キー、外部キー、正規形"],a:0,exp:"DFD は「データがどこから来て、どう処理され、どこへ行くか」を表す図。丸（プロセス）＝処理、矢印＝データの流れ、二重線や長方形（データストア）＝データの保管場所、四角（外部実体）＝システムの外にあるデータの出し手・受け手。状態や遷移は状態遷移図、主キーはデータベース設計の用語。"},
+{d:"hy",q:"状態遷移図が次のように定義されている。「電源OFF」の状態で「電源ボタンを押す」イベントが起きると「起動中」へ遷移し、「起動完了」イベントで「動作中」へ遷移する。電源OFF の状態から、電源ボタンを押し、その後 起動完了 が起きたとき、現在の状態はどれか。",ch:["動作中","起動中","電源OFF","エラー"],a:0,exp:"手順：遷移を1つずつ追う。\n　初期状態：電源OFF\n　「電源ボタンを押す」→ 起動中 へ遷移\n　「起動完了」→ 動作中 へ遷移\nよって現在の状態は「動作中」。状態遷移図の問題は、イベントの順に状態を書き換えながら追うのが基本。"},
+{d:"ki",q:"E-R 図の説明として正しいものはどれか。",ch:["データの実体（エンティティ）と、実体同士の関連（リレーションシップ）を表し、データベースの構造設計に使う図","プログラムの処理手順を表す図","画面の遷移を表す図","ネットワークの接続を表す図"],a:0,exp:"E-R 図は、例えば「顧客」「注文」というエンティティと、「顧客が注文する」というリレーションシップでデータの構造を表す。関係データベースの表設計の前段階として使われる。処理手順はフローチャート、画面遷移は画面遷移図の役割。"},
+{d:"hy",q:"モジュールテストで使う「スタブ」の説明として正しいものはどれか。",ch:["テスト対象のモジュールが呼び出す下位モジュールの代用品で、上位側からテストするときに使う","テスト対象を呼び出す上位モジュールの代用品","テストデータを自動生成するツール","バグを自動修正するプログラム"],a:0,exp:"スタブは「切り株」の意味で、まだ完成していない下位モジュールの代わりに置く簡単な実装（固定値を返すだけなど）。上位モジュールから順に結合テストを行うトップダウン方式で使う。逆に、下位からテストするとき上位の代わりに置くのはドライバ。"},
+{d:"hy",q:"モジュールテストで使う「ドライバ」の説明として正しいものはどれか。",ch:["テスト対象の下位モジュールを呼び出す、上位モジュールの代用品","下位モジュールの代用品","装置を制御するソフトウェア全般の呼び名","テスト結果を集計する表"],a:0,exp:"ドライバは、テスト対象（下位モジュール）を呼び出して結果を確認するための仮の上位モジュール。下位モジュールから順に結合するボトムアップ方式で使う。なお、周辺装置を制御するソフトウェアもドライバと呼ばれるが、テスト技法の文脈ではこの意味になる。"},
+{d:"hy",q:"ホワイトボックステストの「分岐網羅（C1）」の基準として正しいものはどれか。",ch:["プログラム内のすべての分岐について、真と偽の両方向を少なくとも1回は実行するテストケースを用意する","すべての命令を少なくとも1回実行する","すべての入出力の組合せを実行する","すべての変数の値を調べる"],a:0,exp:"網羅基準の強さは、命令網羅（C0：全命令を1回）＜ 分岐網羅（C1：全分岐の両方向）＜ 条件網羅などの順に強くなる。C1 では、例えば if 文の条件が真になるケースと偽になるケースの両方を用意する必要がある。"},
+{d:"hy",q:"命令網羅（C0）と分岐網羅（C1）について正しいものはどれか。",ch:["分岐網羅を満たせば命令網羅も満たすが、逆は成り立たない","命令網羅の方が強い基準である","両者は同じ基準である","分岐網羅では命令を実行しなくてよい"],a:0,exp:"手順：分岐の両方向を実行すれば、その分岐に含まれる命令はすべて実行されるため、C1 ⇒ C0 が成り立つ。\n一方、例えば if 文で条件が真のケースだけを実行しても命令はすべて通る場合がある（else 側に命令がない場合など）ため、C0 ⇒ C1 は成り立たない。よって C1 の方が強い基準。"},
+{d:"ki",q:"ブラックボックステストで使われる「境界値分析」の説明として正しいものはどれか。",ch:["入力条件の境界（条件が切り替わる値とその前後）に着目してテストケースを作る手法","プログラムの内部構造を見てテストケースを作る手法","境界にあるモジュールだけをテストする手法","実行時間の上限を測る手法"],a:0,exp:"例えば「18歳以上が対象」という条件なら、17歳と18歳の前後で処理が切り替わるため、境界値分析では 17、18 を重点的にテストする。不等号の向きや以上・以下の取り違えといったバグは境界で起きやすい。内部構造を見るのはホワイトボックステスト。"},
+{d:"ki",q:"アジャイル開発の特徴として正しいものはどれか。",ch:["開発対象を小さな単位に分け、設計・実装・テストの短い反復（イテレーション）を繰り返しながら開発を進める","最初に全体の仕様を完全に決め、工程を順番に進める","文書を一切作らない","テストを行わない"],a:0,exp:"アジャイル開発は、動くソフトウェアを短い周期で少しずつ完成させ、利用者の評価を受けながら進める手法。仕様変更に柔軟に対応しやすい。対して、要件定義→設計→実装→テストと工程を順に進めるのがウォーターフォール開発。"}
+];
+FIXED["net-knowledge"]=[
+{d:"ki",q:"DNS の役割として正しいものはどれか。",ch:["ドメイン名（例：www.example.co.jp）から、対応する IP アドレスを調べる（名前解決）","メールを転送する","ファイルを暗号化する","IP アドレスを自動で割り当てる"],a:0,exp:"DNS（Domain Name System）は、人間が読みやすいドメイン名と、機械が使う IP アドレスの対応表を提供する仕組み。ブラウザは接続の前に DNS で接続先の IP アドレスを調べる。IP アドレスの自動割当ては DHCP の役割。"},
+{d:"ki",q:"HTTPS で使われる標準のポート番号はどれか。",ch:["443","80","25","53"],a:0,exp:"主なポート番号の対応：HTTP = 80、HTTPS = 443、SMTP（メール送信）= 25、DNS = 53、FTP = 21、SSH = 22、POP3 = 110。ポート番号は、1台のサーバで動く複数のサービスを区別するために使われる。"},
+{d:"ki",q:"電子メールの送信（送信サーバへの送出やサーバ間の転送）に使われるプロトコルはどれか。",ch:["SMTP","POP3","IMAP","FTP"],a:0,exp:"役割の対応：SMTP＝メールの送信・転送、POP3＝サーバからメールを受信（ダウンロードが基本）、IMAP＝サーバ上でメールを管理しながら読む、FTP＝ファイル転送。送る側と受け取る側でプロトコルが異なる点がポイント。"},
+{d:"hy",q:"IMAP の特徴として正しいものはどれか。",ch:["メールをサーバ上に置いたまま管理するため、複数の端末から同じ状態のメールボックスを見られる","メールは必ず端末にダウンロードされ、サーバからは消える","メール送信専用のプロトコルである","暗号化が必須のプロトコルである"],a:0,exp:"IMAP はメールをサーバ側で保管・管理し、端末はその状態を参照する方式。既読状態などもサーバで一元管理されるため、PC とスマートフォンで同じメールボックスを使える。対して POP3 は端末へダウンロードする方式が基本。"},
+{d:"hy",q:"NAT と NAPT の違いとして正しいものはどれか。",ch:["NAPT は IP アドレスに加えてポート番号も変換するため、複数の端末が1つのグローバル IP アドレスを共有して同時に通信できる","NAT の方が多くの端末を接続できる","NAPT は IPv6 専用の技術である","両者に違いはない"],a:0,exp:"NAT はプライベート IP アドレスとグローバル IP アドレスを1対1で変換する。このため同時に外と通信できる端末は、持っているグローバルアドレスの数まで。NAPT（IP マスカレード）はポート番号も一緒に変換・記録するため、1つのグローバルアドレスを多数の端末で共有できる。家庭のルータは通常 NAPT を使っている。"},
+{d:"ki",q:"ルータがパケットの転送先を判断するときに使う情報と、OSI 参照モデルでの層の組合せとして正しいものはどれか。",ch:["IP アドレスを見て判断し、ネットワーク層（第3層）で動作する","MAC アドレスを見て判断し、データリンク層（第2層）で動作する","ポート番号だけを見て判断し、物理層で動作する","ドメイン名を見て判断し、アプリケーション層で動作する"],a:0,exp:"装置と層の対応：リピータ・ハブ＝物理層（第1層、信号の増幅・中継）、ブリッジ・スイッチ＝データリンク層（第2層、MAC アドレスで判断）、ルータ＝ネットワーク層（第3層、IP アドレスで判断し、異なるネットワーク同士を接続する）。"},
+{d:"ki",q:"リピータの役割として正しいものはどれか。",ch:["減衰した電気信号を増幅・整形して中継し、伝送距離を延ばす（物理層の装置）","IP アドレスを見て経路を選ぶ","ドメイン名を解決する","データを暗号化する"],a:0,exp:"リピータは OSI 参照モデルの物理層で動作し、ケーブルを伝わるうちに弱くなった信号を元の形に戻して送り出すだけの装置。アドレスの判断は行わない。ハブも物理層の装置で、来た信号を全ポートに送る。"},
+{d:"ki",q:"DHCP の役割として正しいものはどれか。",ch:["ネットワークに接続した端末に、IP アドレスやデフォルトゲートウェイなどの設定を自動で割り当てる","ドメイン名と IP アドレスを対応付ける","メールを配信する","通信を暗号化する"],a:0,exp:"DHCP により、端末は接続するだけで IP アドレス、サブネットマスク、デフォルトゲートウェイ、DNS サーバのアドレスなどを受け取れる。手作業で1台ずつ設定する必要がなくなる。名前解決は DNS の役割。"},
+{d:"ki",q:"TCP の特徴として正しいものはどれか。",ch:["接続（コネクション）を確立してから、順序と到着を保証しながらデータを送る信頼性の高い通信方式","速さ優先で、データの到着は保証しない方式","メール専用のプロトコル","物理的な信号の規格"],a:0,exp:"TCP は、送信前にコネクションを確立し、確認応答と再送によって「漏れなく、順序どおり」届けることを保証する。Web やメールなど正確さが要る通信で使う。対して UDP は確認を省略し、多少の欠落より速さ（低遅延）を優先するため、音声・映像の配信などに使う。"},
+{d:"ki",q:"MAC アドレスの説明として正しいものはどれか。",ch:["ネットワーク機器（LAN カードなど）に割り当てられた、48 ビットの物理アドレス","インターネット上の住所で、国ごとに割り当てられる","利用者が自由に決める名前","通信のたびに変わる一時的な番号"],a:0,exp:"MAC アドレスは機器ごとに固有の 48 ビットのアドレスで、同じ LAN 内の通信相手の識別に使われる（例：00-1A-2B-3C-4D-5E のように16進数で表記）。IP アドレスがネットワークをまたいだ論理的な住所なのに対し、MAC アドレスは機器そのものの住所。"},
+{d:"ki",q:"デフォルトゲートウェイの説明として正しいものはどれか。",ch:["自分のネットワークの外へ通信するときに、最初にパケットを送る相手（通常はルータ）","最も速い DNS サーバ","予備の Web サーバ","ネットワークの管理者のこと"],a:0,exp:"端末は、宛先が同じネットワーク内なら直接送るが、外部ネットワーク宛ての場合はまずデフォルトゲートウェイ（ルータ）に送り、そこから先の経路選択を任せる。いわば「外に出るための出口」。"},
+{d:"hy",q:"プロキシサーバの役割として正しいものはどれか。",ch:["内部ネットワークのクライアントに代わって外部の Web サーバへアクセスし、キャッシュやアクセス制御を行う","メールを保管する","IP アドレスを割り当てる","無線 LAN の電波を中継する"],a:0,exp:"プロキシ（代理）サーバは、クライアントの要求を受けて代わりに外部へアクセスし、結果を返す。よく使われるページをキャッシュして応答を速くしたり、アクセス先の制限やログ取得による管理に使われる。"},
+{d:"ki",q:"IPv6 のアドレスの長さはどれか。",ch:["128 ビット","32 ビット","48 ビット","64 ビット"],a:0,exp:"IPv4 は 32 ビット（約43億通り）で枯渇が問題になったため、IPv6 では 128 ビットに拡張された。MAC アドレスは 48 ビット。桁数の対応を整理しておくとよい。"}
+];
+FIXED["db-adv"]=[
+{d:"ki",q:"関係演算の「射影（プロジェクション）」の説明として正しいものはどれか。",ch:["表から指定した列だけを取り出す操作","条件を満たす行を取り出す操作","2つの表を結び付ける操作","重複した行を取り除く操作"],a:0,exp:"関係演算の基本対応：射影＝列を選ぶ（SQL の SELECT の列指定に相当）、選択＝行を選ぶ（WHERE に相当）、結合＝複数の表を結び付ける。射影では、取り出した結果に重複行があれば取り除かれる。"},
+{d:"ki",q:"関係演算の「選択（セレクション）」の説明として正しいものはどれか。",ch:["表から、指定した条件を満たす行だけを取り出す操作","指定した列だけを取り出す操作","表を2つに分割する操作","行の順序を並べ替える操作"],a:0,exp:"選択は「行の抽出」で、SQL の WHERE 句に相当する。例えば「年齢が 30 以上」という条件で行を絞る。列の抽出は射影。名前が日常の感覚と逆（選択＝行、射影＝列）なので注意。"},
+{d:"hy",q:"外部結合（LEFT OUTER JOIN など）の特徴として正しいものはどれか。",ch:["相手の表に対応する行がない場合でも、基準の表の行を残し、不足する列には NULL を入れて結果に含める","一致する行だけを結果に含める","結合条件を指定できない","2つの表の行数を合計する操作である"],a:0,exp:"内部結合（INNER JOIN）は両表で値が一致する行だけを残すため、例えば「まだ注文のない顧客」は結果から消える。外部結合では、基準側（LEFT なら左の表）の行はすべて残し、相手がない部分を NULL で埋める。「注文のない顧客も一覧に出したい」ときに使う。"},
+{d:"hy",q:"関数従属性「学籍番号 → 氏名」の意味として正しいものはどれか。",ch:["学籍番号の値が決まれば、氏名の値が一意に決まる","学籍番号と氏名は同じ値である","氏名から学籍番号が必ず決まる","学籍番号は氏名の一部である"],a:0,exp:"関数従属性 X → Y は「X の値に対して Y の値が1つに定まる」という関係。学籍番号は学生1人を特定するので、対応する氏名は1つに決まる。ただし氏名は同姓同名がありうるため、逆向き（氏名 → 学籍番号）は一般に成り立たない。正規化の議論はこの関数従属性を手がかりに進める。"},
+{d:"hy",q:"第2正規形の説明として正しいものはどれか。",ch:["第1正規形であり、かつ、非キー属性が主キーの一部だけに依存する「部分関数従属」が排除された形","繰り返し項目をなくした形","推移的な関数従属を排除した形","外部キーをなくした形"],a:0,exp:"正規形の段階：第1正規形＝繰り返し項目がない、第2正規形＝部分関数従属の排除、第3正規形＝推移的関数従属の排除。\n例えば主キーが（注文番号, 商品番号）の表に「商品名」があると、商品名は主キーの一部（商品番号）だけで決まる部分関数従属になるため、商品の表に分離する。"},
+{d:"hy",q:"第3正規形で排除される「推移的関数従属」の例として正しいものはどれか。",ch:["社員番号 → 部門番号、部門番号 → 部門名、というように非キー属性を介して決まる依存（社員番号 → 部門名）","主キーそのものへの依存","外部キーへの依存","同じ行が重複すること"],a:0,exp:"推移的関数従属は、主キー → 非キー属性A → 非キー属性B という連鎖で B が決まる状態。部門名は部門番号で決まるのに、社員の表に持つと、部門名の変更時に全社員分を直す必要が出る（更新異常）。部門の表に分離するのが第3正規化。"},
+{d:"hy",q:"データベースのデッドロックの説明として正しいものはどれか。",ch:["複数のトランザクションが、互いに相手が保持するロックの解放を待ち続け、どれも処理を進められなくなる状態","ディスクの空き容量がなくなること","主キーが重複すること","ネットワークが切断されること"],a:0,exp:"例：トランザクションAが表Xをロックして表Yを待ち、Bが表Yをロックして表Xを待つと、両者とも永遠に進めない。DBMS はこの状態を検出し、一方をロールバック（取り消し）してロックを解放させることで解決する。"},
+{d:"ki",q:"ビュー（仮想表）の説明として正しいものはどれか。",ch:["1つ以上の表から必要な列や行を取り出す定義に名前を付けたもので、実データそのものは保持しない","表のコピーを別の場所に保存したもの","表のバックアップのこと","検索用の索引のこと"],a:0,exp:"ビューは SELECT 文の定義に名前を付けたもので、使う側からは普通の表のように見える。実データは元の表にあるため、データの重複は生じない。列を制限して見せられるため、権限管理（給与列を見せない等）にも使われる。索引はインデックスのこと。"},
+{d:"ki",q:"SQL の GRANT 文の役割として正しいものはどれか。",ch:["利用者やロールに対して、表への参照（SELECT）や更新などの権限を与える","表を作成する","データを検索する","トランザクションを確定する"],a:0,exp:"権限管理の文：GRANT＝権限を与える、REVOKE＝権限を取り消す。例えば「GRANT SELECT ON 社員 TO 一般ユーザ」とすると、その利用者は社員表を参照だけできるようになる。表の作成は CREATE、確定は COMMIT。"},
+{d:"hy",q:"共有ロックと専有ロックについて正しいものはどれか。",ch:["共有ロックがかかっているデータは、他のトランザクションも読み取り（共有ロックの取得）はできるが、書き込みはできない","共有ロック中は他の読み取りもできない","専有ロック中でも他の書き込みができる","ロックは表単位でしかかけられない"],a:0,exp:"共有ロックは「読んでいる最中なので書き換えないで」というロックで、読み取り同士は競合しないため複数が同時に取得できる。専有ロックは「書いている最中」で、他の読み取り・書き込みの両方を待たせる。この使い分けで、同時実行性と整合性のバランスを取る。"},
+{d:"hy",q:"トランザクションの分離レベルが低いときに起こる「ダーティリード」の説明として正しいものはどれか。",ch:["まだコミットされていない（取り消されるかもしれない）データを、別のトランザクションが読んでしまうこと","データを2回読むと結果が変わること","存在しないはずの行が見えること","ロックが解放されないこと"],a:0,exp:"ダーティリードは、他トランザクションの未確定データを読み、その後相手がロールバックすると、実際には存在しなかったデータに基づいて処理したことになる問題。分離レベルを上げると防げるが、同時実行性は下がる。2回読むと変わるのはノンリピータブルリード、行が増えて見えるのはファントムリード。"},
+{d:"ki",q:"関係演算の「積（共通集合、INTERSECTION）」の説明として正しいものはどれか。",ch:["2つの表の両方に含まれる行だけを取り出す操作","両方の表の行をすべて合わせる操作","一方にあって他方にない行を取り出す操作","2つの表を列で結び付ける操作"],a:0,exp:"集合演算の対応：和（UNION）＝どちらかにある行すべて、積（INTERSECTION）＝両方にある行、差（DIFFERENCE）＝一方にだけある行。いずれも、列の構成が同じ表同士で使う演算。列で結び付けるのは結合。"}
+];
+FIXED["sets-logic"]=[
+{d:"ki",q:"集合 A の要素の数が 20、集合 B の要素の数が 15、共通部分 A∩B の要素の数が 6 のとき、和集合 A∪B の要素の数はいくつか。",ch:["29","35","41","14"],a:0,exp:"手順：和集合の要素数は |A∪B| = |A| + |B| - |A∩B| で求める。\n　そのまま足すと共通部分を2回数えてしまうため、1回分を引く。\n　20 + 15 - 6 = 29。\nよって答えは 29。"},
+{d:"ki",q:"全体集合 U の要素の数が 40、集合 A の要素の数が 17 のとき、A の補集合（A に属さない要素の集合）の要素の数はいくつか。",ch:["23","17","57","40"],a:0,exp:"手順：補集合は「全体から A を除いたもの」。\n　40 - 17 = 23。\nよって答えは 23。"},
+{d:"hy",q:"ド・モルガンの法則として正しいものはどれか。",ch:["「A かつ B」の否定は、「A でない、または B でない」と等しい","「A かつ B」の否定は、「A でない、かつ B でない」と等しい","「A または B」の否定は、「A でない、または B でない」と等しい","否定を2回行うと意味が変わる"],a:0,exp:"ド・モルガンの法則：¬(A∧B) = ¬A∨¬B、¬(A∨B) = ¬A∧¬B。否定すると「かつ」と「または」が入れ替わるのがポイント。\n具体例：「今日は雨で、かつ寒い」の否定は「雨でないか、寒くないかの少なくとも一方」。両方とも否定するのではない。"},
+{d:"ki",q:"命題「p ならば q」（p → q）が偽になるのは、どのような場合か。",ch:["p が真で、q が偽の場合だけ","p が偽で、q が真の場合","p と q が両方とも偽の場合","p と q が両方とも真の場合"],a:0,exp:"含意 p → q は「p のときに q である」という約束と考える。約束が破れるのは、p が起きた（真）のに q が起きなかった（偽）場合だけ。\np が偽のときは、約束の対象外なので、q の真偽によらず命題は真と定義される。"},
+{d:"hy",q:"命題「p → q」の対偶として正しいものはどれか。",ch:["「q でない → p でない」で、元の命題と真偽が一致する","「q → p」で、元の命題と真偽が一致する","「p でない → q でない」で、元の命題と真偽が一致する","対偶は存在しない"],a:0,exp:"対偶は「前後を入れ替えて、両方を否定したもの」。元の命題と対偶は真偽が必ず一致するのが重要な性質（証明でよく使う）。\n「q → p」は逆、「p でない → q でない」は裏で、どちらも元の命題と真偽が一致するとは限らない。"},
+{d:"hy",q:"「x = 2」は「x² = 4」であるための、どのような条件か。",ch:["十分条件であるが必要条件ではない","必要条件であるが十分条件ではない","必要十分条件である","必要条件でも十分条件でもない"],a:0,exp:"手順：2つの向きを確かめる。\n　x = 2 なら x² = 4 は成り立つ（→ が言える）ので、x = 2 は十分条件。\n　x² = 4 でも x = -2 の場合があるので、x = 2 とは限らない（← は言えない）ので、必要条件ではない。\nよって「十分条件であるが必要条件ではない」。"},
+{d:"ki",q:"命題「すべての生徒が試験に合格した」の否定として正しいものはどれか。",ch:["合格しなかった生徒が少なくとも1人いる","すべての生徒が合格しなかった","合格した生徒が少なくとも1人いる","生徒は1人もいない"],a:0,exp:"「すべて〜である」の否定は「〜でないものが少なくとも1つ存在する」。全員が不合格、という意味ではない点がポイント。\n逆に「ある生徒が合格した」の否定は「すべての生徒が合格しなかった」になる。"},
+{d:"ki",q:"命題 p が真、命題 q が偽のとき、「p または q でない（p ∨ ¬q）」の真偽はどれか。",ch:["真","偽","どちらとも言えない","p の値による"],a:0,exp:"手順1：q が偽なので、その否定 ¬q は真。\n手順2：「または（∨）」は、少なくとも一方が真なら真。p も ¬q も真なので、p ∨ ¬q は真。\nよって答えは真。"},
+{d:"ki",q:"集合 A = {1, 2, 3}、B = {2, 3, 4} のとき、共通部分 A∩B はどれか。",ch:["{2, 3}","{1, 2, 3, 4}","{1, 4}","{ }（空集合）"],a:0,exp:"手順：A∩B は「両方の集合に含まれる要素」の集合。\n　1 は A のみ、4 は B のみ、2 と 3 は両方に含まれる。\nよって A∩B = {2, 3}。両方合わせた {1, 2, 3, 4} は和集合 A∪B。"},
+{d:"ki",q:"集合 A = {1, 2, 3}、B = {2, 3, 4} のとき、差集合 A - B（A に属し B に属さない要素の集合）はどれか。",ch:["{1}","{4}","{2, 3}","{1, 4}"],a:0,exp:"手順：A の要素 1, 2, 3 のうち、B にも含まれる 2 と 3 を除く。\n残るのは 1 だけ。\nよって A - B = {1}。ベン図では「A の円のうち、B と重ならない三日月形の部分」にあたる。"},
+{d:"ki",q:"ベン図で、円 A と円 B が重なっている部分が表すものはどれか。",ch:["A と B の両方に属する要素（積集合 A∩B）","A と B の少なくとも一方に属する要素","A にだけ属する要素","どちらにも属さない要素"],a:0,exp:"ベン図の読み方：重なり部分＝両方に属する（積集合）、2つの円を合わせた全体＝少なくとも一方に属する（和集合）、重ならない部分＝片方にだけ属する、円の外＝どちらにも属さない（補集合の考え方）。"},
+{d:"hy",q:"「雨が降れば、地面が濡れる」という命題が真であるとする。いま地面が濡れているとき、「雨が降った」と断定できるか。",ch:["断定できない（水まきなど、他の原因でも地面は濡れるため）","断定できる","地面が乾くまで分からない","命題が偽になる"],a:0,exp:"手順：命題は「雨 → 濡れる」という一方向の主張。結果（濡れている）から原因（雨）を逆向きにたどることはできない。これは「逆」を勝手に使う誤り。\n断定できるのは対偶の使い方で、「地面が濡れていない → 雨は降らなかった」という形。"}
+];
+FIXED["ai-ml"]=[
+{d:"ki",q:"教師あり学習の説明として正しいものはどれか。",ch:["入力と正解（ラベル）の組を与えて学習させ、未知の入力に対する予測ができるようにする手法","正解を与えず、データの構造やグループ分けを自動で見つける手法","報酬をもとに試行錯誤で行動を学ぶ手法","人間がルールをすべてプログラムに書き込む手法"],a:0,exp:"教師あり学習は「問題と答え」のペアで学ぶ方式で、分類（迷惑メール判定など）と回帰（価格予測など）が代表例。\n正解なしでグループ分けなどを行うのは教師なし学習、報酬で学ぶのは強化学習。"},
+{d:"ki",q:"教師なし学習の例として適切なものはどれか。",ch:["顧客の購買履歴をもとに、似た傾向の顧客同士をグループ分けする（クラスタリング）","写真に写った動物の名前を当てる","過去の売上から来月の売上を予測する","正解ラベル付きの文書を分類する"],a:0,exp:"教師なし学習は正解ラベルを使わず、データそのものの構造を見つける手法。代表例はクラスタリング（似たデータのグループ分け）と次元削減。\n動物の名前当てや売上予測は、正解データで学ぶ教師あり学習（分類・回帰）。"},
+{d:"ki",q:"強化学習の説明として正しいものはどれか。",ch:["行動の結果として得られる報酬を手がかりに、試行錯誤を繰り返してよい行動の取り方を学ぶ手法","大量の正解データを覚える手法","データをグループ分けする手法","ルールを木構造で表す手法"],a:0,exp:"強化学習では、学習する主体（エージェント）が環境の中で行動し、得られた報酬の合計が大きくなるような行動の選び方（方策）を学ぶ。将棋やゲームの AI、ロボットの制御などで使われる。"},
+{d:"ki",q:"ディープラーニング（深層学習）の説明として正しいものはどれか。",ch:["多層のニューラルネットワークを使い、データの特徴を自動的に学習する機械学習の手法","データを深く掘り下げる検索技術","プログラムを何層にも分けて書く設計手法","大量のデータを圧縮する技術"],a:0,exp:"ディープラーニングは、入力層と出力層の間に多くの中間層（隠れ層）を持つニューラルネットワークによる学習。人間が特徴を設計しなくても、層を重ねることで単純な特徴から複雑な特徴へと自動で抽出できるのが特徴で、画像認識や音声認識の精度を大きく高めた。"},
+{d:"hy",q:"過学習（オーバーフィッティング）の説明として正しいものはどれか。",ch:["訓練データに適合しすぎて、未知のデータに対する予測精度が下がってしまう現象","学習に時間がかかりすぎる現象","訓練データの精度も上がらない現象","データ量が多すぎて保存できない現象"],a:0,exp:"過学習が起きると、訓練データでは高精度でも、初めて見るデータでは精度が落ちる。訓練データの細かいノイズまで覚えてしまった状態。\n対策は、データを増やす、モデルを単純にする、訓練用と評価用にデータを分けて汎化性能を確認する、など。"},
+{d:"hy",q:"ファインチューニングの説明として正しいものはどれか。",ch:["大規模データで学習済みのモデルを、特定の用途向けのデータで追加学習させ、その用途に適応させる手法","モデルの動作速度を調整すること","データを細かく分割すること","ハードウェアの設定を調整すること"],a:0,exp:"ファインチューニングは、汎用的に学習済みのモデル（基盤モデルなど）を土台に、少量の専門データで再学習する方法。ゼロから学習するより少ないデータと計算で、特定分野向けのモデルが得られる。"},
+{d:"ki",q:"生成 AI の説明として正しいものはどれか。",ch:["学習したデータのパターンをもとに、文章や画像などの新しいコンテンツを生成する AI","データを検索してそのまま表示する AI","計算だけを行う AI","ロボットの動作だけを制御する AI"],a:0,exp:"生成 AI は、大量のデータから分布やパターンを学習し、それまでなかった文章・画像・音声などを作り出す。大規模言語モデル（LLM）は文章生成の代表例。検索して既存のものを表示するのではなく、新しく生成する点が特徴。"},
+{d:"hy",q:"生成 AI における「ハルシネーション」の説明として正しいものはどれか。",ch:["事実ではない内容を、もっともらしい文章で生成してしまう現象","AI が暴走して止まらなくなる現象","生成に時間がかかる現象","画像がぼやける現象"],a:0,exp:"ハルシネーション（幻覚）は、大規模言語モデルなどが、実在しない事実や出典を自信ありげに出力してしまう問題。モデルは「事実らしさ」ではなく「文章のつながりの自然さ」を学習しているために起こる。利用時は出典の確認など、人の検証が欠かせない。"},
+{d:"ki",q:"機械学習における「推論（インファレンス）」の説明として正しいものはどれか。",ch:["学習済みのモデルに新しいデータを入力し、予測や判定などの結果を得る段階","データを使ってモデルのパラメータを調整する段階","訓練データを集める段階","モデルの精度をグラフにする段階"],a:0,exp:"機械学習の流れは「学習（訓練）」と「推論」の2段階。学習ではデータからパラメータを調整し、推論では完成したモデルを使って実際の入力に対する答えを出す。利用者が日常的に AI を使う場面の多くは推論にあたる。"},
+{d:"hy",q:"ニューラルネットワークの「パラメータ」の説明として正しいものはどれか。",ch:["学習によって調整される、接続の重みなどの数値の総称で、その数がモデルの規模の目安になる","入力データそのもののこと","学習に使うコンピュータ台数のこと","プログラムの行数のこと"],a:0,exp:"パラメータは、ニューロン間の接続の重みやバイアスなど、学習で値が決まる数値。誤差が小さくなる方向に少しずつ更新される。大規模言語モデルで「数千億パラメータ」のように言われるのはこの数で、モデルの表現力や必要な計算量の目安になる。"}
+];
+var FIXED_UNITS=[
+ {id:"code-read", name:"コード読解", meta:"C / Python の実行結果を読む"},
+ {id:"code-fill", name:"コード穴埋め", meta:"空欄に入るコード断片を選ぶ"},
+ {id:"data-structure", name:"データ構造", meta:"スタック / キュー / 木 / ハッシュ"},
+ {id:"algorithm", name:"アルゴリズム", meta:"探索 / 整列 / 計算量"},
+ {id:"database", name:"データベース", meta:"SQL / 正規化 / トランザクション"},
+ {id:"security", name:"セキュリティ", meta:"暗号 / 認証 / ハッシュ"},
+ {id:"encoding", name:"符号化", meta:"パリティ / ハミング符号 / CRC"},
+ {id:"os-knowledge", name:"OS知識", meta:"仮想記憶 / タスク管理 / 割込み"},
+ {id:"dev-tech", name:"開発技術", meta:"UML / DFD / テスト技法"},
+ {id:"net-knowledge", name:"ネットワーク知識", meta:"プロトコル / ポート番号 / DNS"},
+ {id:"db-adv", name:"データベース応用", meta:"関係演算 / 正規化 / ロック"},
+ {id:"sets-logic", name:"集合と命題", meta:"ベン図 / 真理値 / 条件"},
+ {id:"ai-ml", name:"AI・機械学習基礎", meta:"学習の種類 / 生成AI / 過学習"}
+];
+
+/* ================= 設定と進捗（localStorageのみ） ================= */
+var LS_KEY="cs-basics-practice-v1";
+var store={diff:"all",mode:"instant",stats:{}};
+try{var saved=JSON.parse(localStorage.getItem(LS_KEY)||"null");if(saved){store.diff=saved.diff||"all";store.mode=saved.mode||"instant";store.stats=saved.stats||{};}}catch(e){}
+function saveStore(){try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}}
+function statOf(id){return store.stats[id]||{n:0,c:0};}
+function addStat(id,correct){var s=statOf(id);s.n++;if(correct)s.c++;store.stats[id]=s;saveStore();}
+
+/* ================= 画面遷移 ================= */
+function showView(id){
+  ["view-home","view-quiz","view-result","view-tools"].forEach(function(v){
+    document.getElementById(v).classList.toggle("on",v===id);
+  });
+  document.getElementById("tab-quiz").classList.toggle("on",id!=="view-tools");
+  document.getElementById("tab-tools").classList.toggle("on",id==="view-tools");
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-quiz").addEventListener("click",function(){stopTimer();showView("view-home");renderHome();});
+document.getElementById("tab-tools").addEventListener("click",function(){stopTimer();showView("view-tools");});
+
+/* ================= 単元一覧 ================= */
+function unitRow(u,isGen){
+  var li=document.createElement("li");
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="row";
+  var st=statOf(u.id);
+  var pct=st.n?Math.round(st.c/st.n*100):0;
+  var meta=isGen?"生成問題 ・ "+u.meta:(FIXED[u.id].length+"問 ・ "+u.meta);
+  var statHtml=st.n?("<b>"+st.c+"</b> / "+st.n+"　"+pct+"%"):("未実施");
+  btn.innerHTML='<span class="u-name">'+u.name+'<span class="u-meta">'+meta+'</span></span>'+
+    '<span class="u-bar"><i style="width:'+pct+'%"></i></span>'+
+    '<span class="u-stat">'+statHtml+'</span>';
+  btn.addEventListener("click",function(){startUnit(u,isGen);});
+  li.appendChild(btn);
+  return li;
+}
+function renderHome(){
+  var g=document.getElementById("units-gen");g.innerHTML="";
+  GEN_UNITS.forEach(function(u){g.appendChild(unitRow(u,true));});
+  var f=document.getElementById("units-fixed");f.innerHTML="";
+  FIXED_UNITS.forEach(function(u){f.appendChild(unitRow(u,false));});
+  var fixedTotal=FIXED_UNITS.reduce(function(s,u){return s+FIXED[u.id].length;},0);
+  document.getElementById("summary-line").textContent=
+    "UNITS "+(GEN_UNITS.length+FIXED_UNITS.length)+" ・ 固定問題 "+fixedTotal+" 問 ・ 生成問題は無制限";
+  document.querySelectorAll("#seg-diff button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-d")===store.diff);
+  });
+  document.querySelectorAll("#seg-mode button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-m")===store.mode);
+  });
+}
+document.querySelectorAll("#seg-diff button").forEach(function(b){
+  b.addEventListener("click",function(){store.diff=b.getAttribute("data-d");saveStore();renderHome();});
+});
+document.querySelectorAll("#seg-mode button").forEach(function(b){
+  b.addEventListener("click",function(){store.mode=b.getAttribute("data-m");saveStore();renderHome();});
+});
+
+/* ================= 出題エンジン ================= */
+var cur=null; /* {unit,isGen,questions:[],idx,answers:[],locked,timerId,remain} */
+function buildQuestions(u,isGen){
+  var qs=[];
+  if(isGen){
+    for(var i=0;i<10;i++){
+      var g=u.fn(store.diff);
+      qs.push({q:g.q,code:g.code||null,svg:g.svg||null,choices:g.choices,exp:g.exp});
+    }
+  }else{
+    var pool=FIXED[u.id].filter(function(x){return store.diff==="all"||x.d===store.diff;});
+    if(pool.length===0)pool=FIXED[u.id].slice();
+    pool=shuffle(pool).slice(0,10);
+    qs=pool.map(function(x){
+      var opts=x.ch.map(function(t,i){return {t:t,ok:i===x.a};});
+      return {q:x.q,code:x.code||null,choices:shuffle(opts),exp:x.exp};
+    });
+  }
+  return qs;
+}
+function startUnit(u,isGen){
+  cur={unit:u,isGen:isGen,questions:buildQuestions(u,isGen),idx:0,answers:[],locked:false,timerId:null,remain:0,timedOut:false};
+  showView("view-quiz");
+  if(store.mode==="set"){startTimer(cur.questions.length*60);}
+  renderQuestion();
+}
+function startTimer(sec){
+  stopTimer();
+  cur.remain=sec;
+  var el=document.getElementById("q-timer");
+  el.style.display="";el.classList.remove("over");
+  function tick(){
+    var m=Math.floor(cur.remain/60),s=cur.remain%60;
+    el.textContent="残り "+m+":"+(s<10?"0":"")+s;
+    if(cur.remain<=0){
+      stopTimer();el.textContent="時間終了";el.classList.add("over");
+      cur.timedOut=true;
+      document.getElementById("timeout-note").classList.add("show");
+      setTimeout(finishSet,1200);
+      return;
+    }
+    cur.remain--;
+  }
+  tick();
+  cur.timerId=setInterval(tick,1000);
+}
+function stopTimer(){if(cur&&cur.timerId){clearInterval(cur.timerId);cur.timerId=null;}}
+function renderQuestion(){
+  var q=cur.questions[cur.idx];
+  document.getElementById("pbar").style.width=((cur.idx)/cur.questions.length*100)+"%";
+  document.getElementById("q-unit").textContent=cur.unit.name;
+  document.getElementById("q-count").textContent=(cur.idx+1)+" / "+cur.questions.length;
+  document.getElementById("q-text").textContent=q.q;
+  var codeEl=document.getElementById("q-code");
+  if(q.code){codeEl.style.display="";codeEl.textContent=q.code;}else{codeEl.style.display="none";}
+  var figEl=document.getElementById("q-fig");
+  if(q.svg){figEl.style.display="";figEl.innerHTML=q.svg;}else{figEl.style.display="none";figEl.innerHTML="";}
+  document.getElementById("timeout-note").classList.remove("show");
+  var exp=document.getElementById("q-exp");exp.classList.remove("show");
+  document.getElementById("btn-next").style.display="none";
+  document.getElementById("btn-submit-set").style.display="none";
+  cur.locked=false;cur.selected=-1;
+  var wrap=document.getElementById("q-choices");wrap.innerHTML="";
+  q.choices.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="choice";
+    b.innerHTML='<span class="cnum">'+(i+1)+'</span>';
+    b.appendChild(document.createTextNode(c.t));
+    b.addEventListener("click",function(){selectChoice(i);});
+    wrap.appendChild(b);
+  });
+  if(store.mode==="set"){
+    document.getElementById("btn-submit-set").style.display="";
+    document.getElementById("btn-submit-set").textContent=(cur.idx===cur.questions.length-1)?"採点する":"次の問題へ";
+  }
+  /* 問題が切り替わるたびに先頭へ戻す（解説表示では呼ばれないので影響なし） */
+  window.scrollTo(0,0);
+}
+function selectChoice(i){
+  if(cur.locked)return;
+  cur.selected=i;
+  var btns=document.querySelectorAll("#q-choices .choice");
+  btns.forEach(function(b,j){b.classList.toggle("sel",j===i);});
+  if(store.mode==="instant"){lockAndExplain();}
+  else{cur.answers[cur.idx]=i;}
+}
+function lockAndExplain(){
+  cur.locked=true;
+  var q=cur.questions[cur.idx];
+  var correctIdx=q.choices.findIndex(function(c){return c.ok;});
+  var isOk=cur.selected===correctIdx;
+  cur.answers[cur.idx]=cur.selected;
+  addStat(cur.unit.id,isOk);
+  var btns=document.querySelectorAll("#q-choices .choice");
+  btns.forEach(function(b,j){
+    b.disabled=true;
+    if(j===correctIdx)b.classList.add("correct");
+    else if(j===cur.selected)b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  var v=document.getElementById("q-verdict");
+  v.textContent=isOk?"正解":"不正解（正解は "+(correctIdx+1)+" ）";
+  v.className="verdict "+(isOk?"ok":"ng");
+  document.getElementById("q-expbody").textContent=q.exp;
+  document.getElementById("q-exp").classList.add("show");
+  document.getElementById("pbar").style.width=((cur.idx+1)/cur.questions.length*100)+"%";
+  var nb=document.getElementById("btn-next");
+  nb.style.display="";
+  nb.textContent=(cur.idx===cur.questions.length-1)?"結果を見る":"次の問題へ";
+}
+document.getElementById("btn-next").addEventListener("click",function(){
+  if(cur.idx<cur.questions.length-1){cur.idx++;renderQuestion();}
+  else{showInstantSummary();}
+});
+document.getElementById("btn-submit-set").addEventListener("click",function(){
+  if(cur.selected===-1&&cur.answers[cur.idx]==null){return;}
+  if(cur.idx<cur.questions.length-1){
+    cur.idx++;
+    cur.selected=(cur.answers[cur.idx]!=null)?cur.answers[cur.idx]:-1;
+    renderQuestion();
+    if(cur.selected>=0){
+      var btns=document.querySelectorAll("#q-choices .choice");
+      btns.forEach(function(b,j){b.classList.toggle("sel",j===cur.selected);});
+    }
+  }else{finishSet();}
+});
+document.getElementById("btn-quit").addEventListener("click",function(){
+  stopTimer();showView("view-home");renderHome();
+});
+function showInstantSummary(){
+  stopTimer();
+  var correct=cur.questions.reduce(function(s,q,i){
+    var ci=q.choices.findIndex(function(c){return c.ok;});
+    return s+(cur.answers[i]===ci?1:0);
+  },0);
+  fillResult(correct,false);
+}
+function finishSet(){
+  if(!cur||cur.finished)return;
+  cur.finished=true;
+  stopTimer();
+  var correct=0;
+  cur.questions.forEach(function(q,i){
+    var ci=q.choices.findIndex(function(c){return c.ok;});
+    var ok=cur.answers[i]===ci;
+    if(ok)correct++;
+    addStat(cur.unit.id,ok);
+  });
+  fillResult(correct,true);
+}
+function fillResult(correct,showExp){
+  document.getElementById("r-score").textContent=correct+" / "+cur.questions.length;
+  document.getElementById("r-sub").textContent=cur.unit.name+" ・ 正答率 "+Math.round(correct/cur.questions.length*100)+"%"+(cur.timedOut?" ・ 制限時間終了":"");
+  var ul=document.getElementById("r-list");ul.innerHTML="";
+  cur.questions.forEach(function(q,i){
+    var ci=q.choices.findIndex(function(c){return c.ok;});
+    var ok=cur.answers[i]===ci;
+    var li=document.createElement("li");
+    var mine=(cur.answers[i]==null||cur.answers[i]===undefined)?"（未回答）":q.choices[cur.answers[i]].t;
+    li.innerHTML='<div class="r-q"><span class="mark '+(ok?"ok":"ng")+'">'+(ok?"○":"×")+'</span></div>';
+    li.querySelector(".r-q").appendChild(document.createTextNode(q.q));
+    var ra=document.createElement("div");ra.className="r-a";
+    ra.innerHTML='自分の回答：<span class="mono"></span> ／ 正解：<span class="mono"></span>';
+    ra.querySelectorAll(".mono")[0].textContent=mine;
+    ra.querySelectorAll(".mono")[1].textContent=q.choices[ci].t;
+    li.appendChild(ra);
+    if(showExp){
+      var re=document.createElement("div");re.className="r-a";re.style.whiteSpace="pre-wrap";re.textContent=q.exp;
+      li.appendChild(re);
+    }
+    ul.appendChild(li);
+  });
+  showView("view-result");
+}
+document.getElementById("btn-back-home").addEventListener("click",function(){showView("view-home");renderHome();});
+document.getElementById("btn-retry").addEventListener("click",function(){startUnit(cur.unit,cur.isGen);});
+
+/* ================= 計算ツール（電卓） ================= */
+var calc={cur:"0",acc:null,op:null,fresh:true,err:false};
+function calcFmt(v){
+  if(!isFinite(v)||isNaN(v))return null;
+  return String(parseFloat(v.toPrecision(12)));
+}
+function calcShow(){
+  var sym={"+":"+","-":"\u2212","*":"\u00d7","/":"\u00f7"};
+  document.getElementById("calc-main").textContent=calc.err?"\u30a8\u30e9\u30fc":calc.cur;
+  document.getElementById("calc-sub").textContent=(!calc.err&&calc.acc!==null&&calc.op)?(calcFmt(calc.acc)+" "+sym[calc.op]):"";
+}
+function calcApply(a,b,op){
+  if(op==="+")return a+b;
+  if(op==="-")return a-b;
+  if(op==="*")return a*b;
+  if(op==="/")return b===0?NaN:a/b;
+  return b;
+}
+function calcDigit(d){
+  if(calc.err)calcClear();
+  if(calc.fresh){calc.cur=d;calc.fresh=false;}
+  else if(calc.cur==="0"){calc.cur=d;}
+  else if(calc.cur.replace("-","").replace(".","").length<12){calc.cur+=d;}
+  calcShow();
+}
+function calcDot(){
+  if(calc.err)calcClear();
+  if(calc.fresh){calc.cur="0.";calc.fresh=false;}
+  else if(calc.cur.indexOf(".")<0){calc.cur+=".";}
+  calcShow();
+}
+function calcOp(op){
+  if(calc.err)return;
+  var v=parseFloat(calc.cur);
+  if(calc.acc!==null&&calc.op!==null&&!calc.fresh){
+    var r=calcApply(calc.acc,v,calc.op);
+    var s=calcFmt(r);
+    if(s===null){calc.err=true;calcShow();return;}
+    calc.acc=r;calc.cur=s;
+  }else{
+    calc.acc=v;
+  }
+  calc.op=op;calc.fresh=true;
+  calcShow();
+}
+function calcEq(){
+  if(calc.err||calc.acc===null||calc.op===null)return;
+  var v=parseFloat(calc.cur);
+  var r=calcApply(calc.acc,v,calc.op);
+  var s=calcFmt(r);
+  if(s===null){calc.err=true;calc.acc=null;calc.op=null;calc.fresh=true;calcShow();return;}
+  calc.cur=s;calc.acc=null;calc.op=null;calc.fresh=true;
+  calcShow();
+}
+function calcClear(){
+  calc.cur="0";calc.acc=null;calc.op=null;calc.fresh=true;calc.err=false;
+  calcShow();
+}
+function calcBack(){
+  if(calc.err){calcClear();return;}
+  if(calc.fresh)return;
+  calc.cur=calc.cur.slice(0,-1);
+  if(calc.cur===""||calc.cur==="-"){calc.cur="0";calc.fresh=true;}
+  calcShow();
+}
+document.getElementById("calc-grid").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+  var k=b.getAttribute("data-k");
+  if(k==="num")calcDigit(b.getAttribute("data-v"));
+  else if(k==="dot")calcDot();
+  else if(k==="op")calcOp(b.getAttribute("data-v"));
+  else if(k==="eq")calcEq();
+  else if(k==="c")calcClear();
+  else if(k==="bs")calcBack();
+  b.blur();
+});
+document.addEventListener("keydown",function(e){
+  if(!document.getElementById("view-tools").classList.contains("on"))return;
+  var k=e.key;
+  if(/^[0-9]$/.test(k)){calcDigit(k);}
+  else if(k==="."||k===","){calcDot();}
+  else if(k==="+"||k==="-"||k==="*"||k==="/"){calcOp(k);e.preventDefault();}
+  else if(k==="Enter"||k==="="){calcEq();e.preventDefault();}
+  else if(k==="Backspace"){calcBack();e.preventDefault();}
+  else if(k==="Escape"){calcClear();}
+});
+calcShow();
+
+renderHome();
+</script>
+</body>
+</html>
