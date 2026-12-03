@@ -56,7 +56,7 @@
 
 ## GitHub Pages について
 
-このリポジトリは private のため、無料プランでは GitHub Pages が使えない場合がある。public に切り替えれば、Settings → Pages → Branch: main / folder: /docs で公開できる。
+Settings → Pages → Branch: main / folder: /docs で有効化すると、`docs/index.html` がそのままWebアプリとして公開される。
 
 ## ライセンス
 
